@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "project": "k90-apple-services",
-  "generated_at": "2026-12-30T06:25:00+08:00",
+  "generated_at": "2026-12-30T07:45:00+08:00",
   "phase": "phase2-apns-device-tested",
   "status": "device-tested-partial",
   "route": "pure-plugin (primary); kernel boot image (optional fallback)",
@@ -192,7 +192,7 @@
     "2FA self-service and Advanced Data Protection remain untested.",
     "APNs identity minting is currently manual (CLI/HTTP), with no automatic 30-day renewal; apsd hooks are runtime and require the K90 Control target sync plus an apsd restart after boot."
   ],
-  "notes": "Pure Rootless plugin route was device-tested on K90 v0.3.11 / iOS 26.6.2. Apple Account login, App Store free-app purchase, FairPlay enrollment/decryption, install and launch of WeChat, Douyin and Doubao were verified using a dedicated test Apple ID. The install chain required a user-authorized runtime injection of AuthCompat into installd and mobileactivationd; this is not persistent and is removed by reboot or K90 Control sync. Irisin app XPC remains browse-only and first-party AppleSupport crashes after install. APNs and iCloud parity are not tested. Do not treat this as general support for Apple services or as a public release. iCloud account page works but iCloud Drive/Notes sync failed with the service toggles enabled; APNs remains unimplemented and untested. On 2026-12-30 the phase B in-device APNs mint succeeded: apsd loaded the P12 and 6 identity hooks, and Bark received a real APNs notification. iCloud Drive/Notes still need a post-APNs retest and likely Stage 2 work.",
+  "notes": "Pure Rootless plugin route was device-tested on K90 v0.3.11 / iOS 26.6.2. Apple Account login, App Store free-app purchase, FairPlay enrollment/decryption, install and launch of WeChat, Douyin and Doubao were verified using a dedicated test Apple ID. The install chain required a user-authorized runtime injection of AuthCompat into installd and mobileactivationd; this is not persistent and is removed by reboot or K90 Control sync. Irisin app XPC remains browse-only and first-party AppleSupport crashes after install. APNs and iCloud parity are not tested. Do not treat this as general support for Apple services or as a public release. iCloud account page works but iCloud Drive/Notes sync failed with the service toggles enabled; APNs remains unimplemented and untested. On 2026-12-30 the phase B in-device APNs mint succeeded: apsd loaded the P12 and 6 identity hooks, and Bark received a real APNs notification. iCloud Drive/Notes still need a post-APNs retest and likely Stage 2 work. On 2026-12-30 the iCloud sync test was blocked by the account storage being full (5.07/5 GB, Storage Pause); it is not yet a valid Stage 2 verdict and must be retested after freeing space.",
   "device_test": {
     "date": "2026-12-29",
     "sanitized": true,
@@ -214,7 +214,7 @@
       ],
       "first_party_apple_support": "installed but crashes; receipt/FairPlay gap",
       "icloud_account_page": "success",
-      "icloud_sync": "iCloud Drive and Notes still did not sync in the pre-APNs test; retest after APNs pending",
+      "icloud_sync": "blocked: iCloud storage full (5.07 of 5 GB), Storage Pause active; sync tests invalid until space is freed",
       "apns": "identity minted in-device (Apple iPhone Device CA, 365d); apsd loaded p12 and 6 hooks; Bark push received",
       "reboot_recovery": "verified: K90 Control sync + install hook reapply + apsd/Apple daemon restart; APNs p12 and optional daemons persisted"
     },

@@ -162,3 +162,4 @@ K90 的插件加载器硬排除 `installd` 与 `mobileactivationd`，而安装�
 3. 在 APNs 已通的基础上，按 NX789J Stage 2 补 iCloud 同步（`sbd`/PCS、`bird`、`cloudphotod`、`cloudd` Persona/C2 等）；
 4. 给 APNs 身份增加自动续签（到期前 30 天）与开机后的 `apsd` 钩子加载；
 5. 验证 2FA 自助与 ADP（当前不需要开 ADP）。
+
