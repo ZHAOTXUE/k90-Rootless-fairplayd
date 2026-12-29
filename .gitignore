@@ -1,0 +1,30 @@
+# Build outputs and scratch files
+work/
+build/
+out/
+dist/
+*.img
+*.img.gz
+*.deb
+*.tgz
+*.tar.gz
+*.zip
+*.p12
+*.pem
+*.key
+*.cred
+*.log
+
+# Local source checkouts and device data
+third_party/
+upstream/
+src/
+*.raw
+*.bin
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+__pycache__/

@@ -1,0 +1,70 @@
+{
+  "schema_version": 1,
+  "project": "k90-apple-services",
+  "generated_at": "2026-12-29T08:00:00+08:00",
+  "phase": "phase0",
+  "status": "research-only",
+  "k90": {
+    "tag": "v0.3.11",
+    "top_commit": "ba00e9b196d83e02baa6c55f9086a4153fb92d53",
+    "kernel_commit": "daf2267c416934b8ab435173d9bc92c19331e5e8",
+    "userland_commit": "5b29b509a979ef0568d2f70d51c73580ba8e8a07",
+    "trollstore_commit": "a9c3daf68c9b353ed3d8ff08c7750c3d5d431679",
+    "ios_version": "26.6.2",
+    "ios_build": "23G90",
+    "xnu": "12377.121.6"
+  },
+  "reference": {
+    "repo": "GIT-LINCC/nx789j-hakios-ios26",
+    "commit": "64426ec1a394995c97f447dc77f98b1e6725e902",
+    "snapshot": "2026-12-28",
+    "k90_review_baseline": "ddd2fa2 (2026-12-26, v77/v78)"
+  },
+  "source_hashes": {
+    "k90_top_tarball": "da0deaf78e3230b588649d107e8d5d72b3ac46bcbef5389aacc50307d811e82a",
+    "k90_kernel_tarball": "3ff222419aabfbf4ee5b9e4ed8d07c19f92033bd9808af1292d73b637ea5d975",
+    "k90_userland_tarball": "96faaa14ebd0726f05ac953b0cfeebc4f11a66e6a49dcfd1764d9535bd30df79",
+    "nx789j_tarball": "5963ce8458bb22a801d4748b0d10380cc5408194d62112c0e7b65205d0c10c65"
+  },
+  "artifacts": {
+    "boot_image": null,
+    "kernel_patchset": null,
+    "userland_packages": [],
+    "gpl_source_packages": []
+  },
+  "features": {
+    "hakios_fp": "not-started",
+    "app_store_parity": "not-started",
+    "apple_id": "not-started",
+    "icloud_non_adp": "not-started",
+    "app_store": "not-started",
+    "apns": "not-started",
+    "two_factor_self": "not-started"
+  },
+  "verification": {
+    "sources_pinned": true,
+    "phase0_static_review": true,
+    "license_inventory": true,
+    "host_build_reproduced": false,
+    "device_boot_tested": false,
+    "apple_id_tested": false,
+    "icloud_tested": false,
+    "apns_tested": false,
+    "app_store_tested": false,
+    "two_factor_tested": false
+  },
+  "build_environment": {
+    "required": "macOS + Xcode (kernel, arm64e userland, signing)",
+    "current_host": "Windows + WSL2 Ubuntu",
+    "xcode_available": false
+  },
+  "blockers": [
+    "macOS/Xcode build environment not yet available",
+    "kernel FairPlay core and App Store parity not ported or verified on K90",
+    "installd and mobileactivationd are K90 Tweak denylist targets; dedicated injection path undecided",
+    "fairplayd.H2 / FairPlayIOKit behavior on K90 not audited against NX789J bypass",
+    "GPL-3.0 userland, APSL-2.0 kernel and MPL-2.0 upstream isolation must be implemented before release",
+    "Apple CDN assets, Apple ID 5-device limit, account risk and ToS/DRM review pending"
+  ],
+  "notes": "Phase 0 only; no installable artifacts. Do not deploy, flash, or treat this entry as support for Apple services."
+}
