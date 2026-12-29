@@ -53,8 +53,8 @@ jobs:
         run: |
           set -euxo pipefail
           cd packages/userland/k90as-auth
-          chmod +x build.sh build_deps.sh
-          ./build.sh 2>&1 | tee "$GITHUB_WORKSPACE/build.log"
+          chmod +x build.sh build_deps.sh fetch_deps.sh
+          sh build.sh 2>&1 | tee "$GITHUB_WORKSPACE/build.log"
 
       - name: List package outputs
         run: |

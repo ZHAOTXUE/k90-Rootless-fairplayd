@@ -22,7 +22,7 @@ JOBS="$(sysctl -n hw.ncpu 2>/dev/null || echo 4)"
 
 if [ ! -d "$DEPS/mbedtls-3.6.2/library" ] || [ ! -d "$DEPS/apple-auth/src" ] || \
    [ ! -d "$DEPS/unicorn-2.1.1/qemu" ] || [ ! -f "$DEPS/iOSStore/app/src/main/cpp/sap/sap_machine.cpp" ]; then
-  "$DIR/fetch_deps.sh"
+  sh "$DIR/fetch_deps.sh"
 fi
 
 mkdir -p "$BUILD/obj/mbedtls" "$BUILD/obj/apple_auth" "$BUILD/include/apple_auth" "$BUILD/lib"
