@@ -5,11 +5,11 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>zh_CN</string>
 	<key>CFBundleDisplayName</key>
-	<string>iAuth</string>
+	<string>K90 Apple Auth</string>
 	<key>CFBundleExecutable</key>
 	<string>AppleAuthImporter</string>
 	<key>CFBundleIdentifier</key>
-	<string>dev.idroid.ext.appleauth.importer</string>
+	<string>dev.k90as.appleauth.importer</string>
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
 	<key>CFBundleName</key>

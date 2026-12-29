@@ -27,7 +27,7 @@ def check(cond: bool, msg: str) -> None:
 def main() -> int:
     control = (PLUGIN / "DEBIAN" / "control").read_text(encoding="utf-8")
     check("Package: dev.k90as.appleauth" in control, "package id is dev.k90as.appleauth")
-    check("Version: 0.7.0-k90.0" in control, "package version is 0.7.0-k90.0")
+    check("Version: 0.7.0-k90.1" in control, "package version is 0.7.0-k90.1")
     check("Depends: ellekit" in control, "depends on ellekit")
 
     build = (PLUGIN / "build.sh").read_text(encoding="utf-8")
@@ -84,7 +84,9 @@ def main() -> int:
         check(compat["verification"]["k90_plugin_built"] is True, "compat records the CI build")
         check(compat["build"]["plugin_build"] == "success", "compat records build success")
         check(compat["verification"]["k90_plugin_installed"] is False, "compat does not claim installation")
-        check(compat["build"]["artifact_downloaded"] is False, "compat does not claim artifact download")
+        if compat["build"]["artifact_downloaded"]:
+            check(bool(compat["build"].get("artifact_zip_sha256")), "downloaded artifact has zip SHA-256")
+            check(len(compat["build"].get("deb_sha256", {})) == 2, "downloaded artifact has both deb SHA-256s")
     except Exception as exc:  # noqa: BLE001
         check(False, f"compat JSON readable: {exc}")
 

@@ -2,7 +2,7 @@
 
 > 非官方、独立于 [iola1999/hackios-redmi-k90-annibale](https://github.com/iola1999/hackios-redmi-k90-annibale) 的可选扩展项目。目标是在 REDMI K90 的 HackiOS 上增加 Apple ID、iCloud、App Store 与 APNs 能力。
 >
-> **状态：当前主路线为「纯 Rootless/Sileo 插件」。GitHub Actions 首轮构建已成功（run `52437284507`，macos-15 + Xcode 26，提交 `c8da303`）：host-tests 通过，产出 `k90as-auth-debs` artifact。尚未下载 artifact/核对哈希，未在 K90 上安装或测试；不要把构建成功当成功能可用。**
+> **状态：当前主路线为「纯 Rootless/Sileo 插件」。GitHub Actions 已两次构建成功：首轮 `52437284507`（macos-15/Xcode 26，提交 `c8da303`，artifact 已下载并本地拆包核对），第二轮 `52445197582`（macos-26/Xcode 26.6、iOS 26.5 SDK，提交 `973b765`，已把 K90.0 `.deb` 推送到 `ci-artifacts` 分支并核对 `SHA256SUMS`）。尚未在 K90 上安装或测试。当前源码已更新到 `0.7.0-k90.1`（修正 K90.0 的过期包描述、导入器名称/包 ID），待重新构建。不要把构建成功当成功能可用。**
 
 > **2026-12-29 路线更新**：社区截图显示 K90 已有纯 `/var/jb` 插件（`K90 App Store 下载与解密` 0.7.0-k90.5，作者 xiaobai）实现 Apple ID 登录、App Store 下载和安装后离线解密，且声明不改内核与 root 只读卷；帖文致谢了 [tiann/iauth](https://github.com/tiann/iauth)。因此主路线改为**纯插件**（iAuth 类 Apple 服务包 + 端侧 FairPlay 凭证/离线解密），内核 `boot-ios.img` 路线降为可选备选。详见 [纯插件路线](docs/route-pure-plugin.md)。
 

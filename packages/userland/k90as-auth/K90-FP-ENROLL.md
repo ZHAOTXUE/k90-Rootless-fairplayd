@@ -1,6 +1,6 @@
 # K90 端侧 FairPlay 凭证生成：现状与接入设计
 
-> 状态：**核心算法已移植并通过宿主测试；`idroid-anisetted` 的 `/v1/fairplay/auto_enroll` 端点和 `AuthCompat` 触发已在 CI（macos-15/Xcode 26）中编译通过，但尚未在 K90 真机上验证。** iAuth 的离线解密仍需安装链验证（见 §5），不能把本页当作已工作功能。
+> 状态：**核心算法已移植并通过宿主测试；`idroid-anisetted` 的 `/v1/fairplay/auto_enroll` 端点和 `AuthCompat` 触发已编译进 K90.0 artifact，并在拆包字符串中确认存在；但尚未在 K90 真机上验证。** iAuth 的离线解密仍需安装链验证（见 §5），不能把本页当作已工作功能。
 
 ## 1. 为什么需要这一步
 

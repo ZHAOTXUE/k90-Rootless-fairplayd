@@ -48,7 +48,12 @@ out/dev.k90as.appleauth_0.7.0-k90.0_iphoneos-arm64.deb    # Rootless (/var/jb)
 out/dev.k90as.appleauth_0.7.0-k90.0_iphoneos-arm64e.deb   # RootHide
 ```
 
-K90 使用 **Rootless** 时选 `iphoneos-arm64` 包。**首轮 CI 构建已成功**：[run 52437284507](https://github.com/ZHAOTXUE/k90-Rootless-fairplayd/actions/runs/52437284507)（`macos-15`，显式选择 Xcode 26；host-tests 与插件构建均成功；artifact `k90as-auth-debs`，4,979,330 字节）。artifact 尚未下载/核对哈希，也尚未安装到 K90。
+K90 使用 **Rootless** 时选 `iphoneos-arm64` 包。**首轮 CI 构建已成功**：[run 52437284507](https://github.com/ZHAOTXUE/k90-Rootless-fairplayd/actions/runs/52437284507)（`macos-15`，显式选择 Xcode 26；host-tests 与插件构建均成功；artifact `k90as-auth-debs`，4,979,330 字节）。artifact 已下载并在本地拆包核对：
+- zip SHA-256 `2BFB2865…D1DE3`，Rootless `.deb` `C1867888…85A8`，RootHide `.deb` `B437B989…EE9D`；
+- Rootless 包 `dev.k90as.appleauth_0.7.0-k90.0_iphoneos-arm64.deb`，`AuthCompat.plist` 6 bundles/24 executables，无 `installd`/`mobileactivationd`；
+- `idroid-anisetted` 含 `/v1/fairplay/auto_enroll`，`AuthCompat.dylib` 含 `fp_maybe_trigger_auto_enroll`；`AuthCompat`/导入器 arm64e，daemon 按设计混合 arm64/arm64e。
+- 该 K90.0 包的 Description 仍写“self-enrollment is not yet included”，已过期；源码已更新到 `0.7.0-k90.1`（修正描述、导入器显示名/包 ID）。**尚未安装到 K90**。
+- 第二轮构建 [run 52445197582](https://github.com/ZHAOTXUE/k90-Rootless-fairplayd/actions/runs/52445197582)（`macos-26`、Xcode 26.6、iOS SDK 26.5，提交 `973b765`）成功，并把 K90.0 `.deb` 发布到 `ci-artifacts` 分支（Rootless `c6b2afd9…3795`，RootHide `0f21b91a…c574`）；`ci-artifacts/SHA256SUMS` 与下载文件一致。
 
 仓库根目录的工作流 [`.github/workflows/build-k90-plugin.yml`](../../../.github/workflows/build-k90-plugin.yml) 会在公开仓库的 macOS runner 上构建；失败时把 `build.log` 推到 `ci-logs` 分支。K90 官方文档明确 iAuth 不在 K90 支持范围内，因此 CI 构建成功不代表功能可用。
 

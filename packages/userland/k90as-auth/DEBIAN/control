@@ -1,6 +1,6 @@
 Package: dev.k90as.appleauth
 Name: K90 Apple Auth
-Version: 0.7.0-k90.0
+Version: 0.7.0-k90.1
 Architecture: iphoneos-arm64
 Depends: ellekit (>= 1.2)
 Conflicts: dev.idroid.ext.appleauth
@@ -15,6 +15,7 @@ Description: K90 pure Rootless Apple Account / App Store plugin (GPL-3.0 fork of
  Rootless). Provides local Anisette/KBSYNC/SAP-200 and NAC services, App Store
  purchase/download and AuthKit/iCloud hooks, and an offline FairPlay decrypt
  daemon for user-imported credentials. This fork removes K90-denylisted hook
- targets (installd, mobileactivationd); FairPlay self-enrollment is not yet
- included. Requires ElleKit, K90 Rootless and tweak injection enabled. Use a
- test Apple Account only.
+ targets (installd, mobileactivationd) and adds on-device FairPlay credential
+ self-enrollment in idroid-anisetted. The post-install decrypt/install chain is
+ still unverified on K90. Requires ElleKit, K90 Rootless and tweak injection
+ enabled. Use a test Apple Account only.

@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "project": "k90-apple-services",
-  "generated_at": "2026-12-29T11:15:00+08:00",
+  "generated_at": "2026-12-29T12:15:00+08:00",
   "phase": "phase1-pure-plugin-built",
   "status": "built-not-tested",
   "route": "pure-plugin (primary); kernel boot image (optional fallback)",
@@ -15,8 +15,37 @@
     "plugin_build": "success",
     "artifact_name": "k90as-auth-debs",
     "artifact_bytes": 4979330,
-    "artifact_downloaded": false,
-    "deb_sha256": null
+    "artifact_downloaded": true,
+    "artifact_zip_sha256": "2BFB2865D69F88C092A23BCFC40215C1CC7381699071EEDB7196F8DC192D1DE3",
+    "deb_sha256": {
+      "dev.k90as.appleauth_0.7.0-k90.0_iphoneos-arm64.deb": "C18678889C4C1A32426623616F219F10376F415BC6BE04EB838274486D0B85A8",
+      "dev.k90as.appleauth_0.7.0-k90.0_iphoneos-arm64e.deb": "B437B9896009C53B75C2602D695B21A71986AFA23C5790755EC24B48C599EE9D"
+    },
+    "downloaded_artifact_note": "Run 52437284507 (c8da303) built the K90.0 package before the control description and k90.1 version/UI metadata update; package inspected locally, not installed.",
+    "artifact_mirror": {
+      "branch": "ci-artifacts",
+      "workflow_run": "52445197582",
+      "commit": "973b765",
+      "runner": "macos-26",
+      "xcode": "26.6 (17F113)",
+      "ios_sdk": "26.5",
+      "deb_sha256": {
+        "dev.k90as.appleauth_0.7.0-k90.0_iphoneos-arm64.deb": "c6b2afd9ce3b6da6dfe091f4bac6778542df8dd02035e0e3347d067e6b123795",
+        "dev.k90as.appleauth_0.7.0-k90.0_iphoneos-arm64e.deb": "0f21b91ae5c15404d6e22548a72c387cc613bfac74d9ee676cb82e3fa31cc574"
+      },
+      "sha256sums_matched": true
+    },
+    "inspection": {
+      "package": "dev.k90as.appleauth",
+      "version": "0.7.0-k90.0",
+      "rootless_filter_has_installd": false,
+      "rootless_filter_has_mobileactivationd": false,
+      "auto_enroll_endpoint_in_anisetted": true,
+      "auto_enroll_trigger_in_authcompat": true,
+      "rootless_deb_architecture": "iphoneos-arm64",
+      "authcompat_arch": "arm64e",
+      "install_performed": false
+    }
   },
   "plugin_source": {
     "path": "packages/userland/k90as-auth",
@@ -24,9 +53,10 @@
     "upstream_version": "v0.7.0",
     "upstream_main_commit": "9e2a1e3f65109132607d7872d89264aed7c1cbf9",
     "local_package": "dev.k90as.appleauth",
-    "local_version": "0.7.0-k90.0",
+    "local_version": "0.7.0-k90.1",
     "license": "GPL-3.0",
-    "built": false,
+    "built": true,
+    "built_artifact_version": "0.7.0-k90.0",
     "tested_on_k90": false
   },
   "k90": {
@@ -67,13 +97,28 @@
   "artifacts": {
     "boot_image": null,
     "kernel_patchset": null,
-    "userland_packages": [],
-    "gpl_source_packages": []
+    "userland_packages": [
+      {
+        "name": "dev.k90as.appleauth_0.7.0-k90.0_iphoneos-arm64.deb",
+        "bytes": 2496920,
+        "sha256": "C18678889C4C1A32426623616F219F10376F415BC6BE04EB838274486D0B85A8",
+        "run": "52437284507",
+        "version": "0.7.0-k90.0"
+      },
+      {
+        "name": "dev.k90as.appleauth_0.7.0-k90.0_iphoneos-arm64e.deb",
+        "bytes": 2496906,
+        "sha256": "B437B9896009C53B75C2602D695B21A71986AFA23C5790755EC24B48C599EE9D",
+        "run": "52437284507",
+        "version": "0.7.0-k90.0"
+      }
+    ],
+    "gpl_source_packages": ["packages/userland/k90as-auth"]
   },
   "features": {
     "pure_plugin": "built-not-tested",
-    "fairplay_self_enroll": "source-built-not-tested",
-    "offline_fairplay_decrypt": "upstream-import-required",
+    "fairplay_self_enroll": "compiled-not-tested",
+    "offline_fairplay_decrypt": "blocked-by-install-chain",
     "hakios_fp": "not-started",
     "app_store_parity": "not-started",
     "apple_id": "not-started",
@@ -98,7 +143,10 @@
     "k90_plugin_built": true,
     "k90_plugin_installed": false,
     "k90_community_plugin_verified": false,
-    "host_build_reproduced": false,
+    "artifact_downloaded": true,
+    "artifact_hashes_recorded": true,
+    "ci_artifact_mirror_published": true,
+    "host_build_reproduced": true,
     "device_boot_tested": false,
     "apple_id_tested": false,
     "icloud_tested": false,
@@ -109,17 +157,17 @@
   "build_environment": {
     "required": "macOS + Xcode (arm64e plugin/debs); kernel not required for pure plugin",
     "current_host": "Windows + WSL2 Ubuntu",
-    "xcode_available": false
+    "xcode_available": false,
+    "ci": "GitHub Actions; macos-15 + Xcode 26 first build succeeded; macos-26 + Xcode 26.6 workflow added"
   },
   "blockers": [
-    "macOS/Xcode build environment: resolved via GitHub Actions on macos-15 with Xcode 26 (run 52437284507)",
-    "K90 fork is based on iAuth v0.7.0 for iDroid/iOS 27.2.1 and has not been compiled or tested against iOS 26.6.2",
+    "K90 fork is based on iAuth v0.7.0 for iDroid/iOS 27.2.1; it compiles on Xcode 26 but has not been runtime-tested on K90 iOS 26.6.2",
     "installd and mobileactivationd were removed from the K90 Tweak filter because K90 hard-denies them; Apple ID/App Store may still need equivalent hooks",
-    "iauth cannot generate the 16-byte FairPlay credential; NX789J fp_enroll core, anisetted auto_enroll endpoint and AuthCompat trigger are in source, but not compiled or live-tested",
-    "installd is not injected on K90; idroid-fairplayd's decrypted-IPA verification/install path still needs a K90-safe alternative",
+    "iauth cannot generate the 16-byte FairPlay credential; NX789J fp_enroll core, anisetted auto_enroll endpoint and AuthCompat trigger are compiled in the K90.0 artifact, but not live-tested",
+    "installd is not injected on K90; idroid-fairplayd's decrypted-IPA verification/install path still needs a K90-safe post-install decrypt/re-sign alternative",
     "K90 daemons require Rootless, ElleKit, tweak injection and the annibale_jb_daemons allowlist to be enabled by the user",
     "GPL-3.0 plugin, Apple CDN assets, Apple ID 5-device limit, account risk and ToS/DRM review pending",
     "kernel FairPlay/App Store parity remains an optional fallback, not required for the primary pure-plugin route"
   ],
-  "notes": "Phase 0 research plus first-round static K90 port of tiann/iauth v0.7.0 (GPL-3.0). No deb, kernel image or device test exists. Do not deploy, flash, or treat this entry as support for Apple services."
+  "notes": "Phase 0 research plus first-round static K90 port of tiann/iauth v0.7.0 (GPL-3.0) with NX789J FairPlay self-enrollment added. CI build run 52437284507 succeeded and its artifact was downloaded and inspected locally (K90.0 package). K90.1 metadata/version update is staged; no device install or runtime test exists. Do not deploy, flash, or treat this entry as support for Apple services."
 }
