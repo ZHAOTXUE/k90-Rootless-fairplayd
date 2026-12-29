@@ -94,7 +94,8 @@ static void apsd_load_identity_locked() {
       OSStatus cs = SecIdentityCopyCertificate(ident, &cert);
       OSStatus ks = SecIdentityCopyPrivateKey(ident, &key);
       if (cs == errSecSuccess && cert != nullptr && ks == errSecSuccess && key != nullptr) {
-        g_apsd_identity = reinterpret_cast<SecIdentityRef>(CFRetain(ident));
+        g_apsd_identity =
+            const_cast<SecIdentityRef>(static_cast<const __SecIdentity*>(CFRetain(ident)));
         if (!g_apsd_logged_loaded) {
           g_apsd_logged_loaded = true;
           logf("APNs  loaded apns_identity.p12 from %s (%zu bytes); serving software identity",
@@ -116,7 +117,8 @@ static SecIdentityRef apsd_copy_cached_identity() {
   if (!g_is_apsd) return nullptr;
   pthread_mutex_lock(&g_apsd_id_mu);
   if (g_apsd_identity != nullptr) {
-    SecIdentityRef out = reinterpret_cast<SecIdentityRef>(CFRetain(g_apsd_identity));
+    SecIdentityRef out =
+        const_cast<SecIdentityRef>(static_cast<const __SecIdentity*>(CFRetain(g_apsd_identity)));
     pthread_mutex_unlock(&g_apsd_id_mu);
     return out;
   }
@@ -125,7 +127,9 @@ static SecIdentityRef apsd_copy_cached_identity() {
     g_apsd_last_attempt_ms = now;
     apsd_load_identity_locked();
   }
-  SecIdentityRef out = g_apsd_identity ? reinterpret_cast<SecIdentityRef>(CFRetain(g_apsd_identity)) : nullptr;
+  SecIdentityRef out = g_apsd_identity
+      ? const_cast<SecIdentityRef>(static_cast<const __SecIdentity*>(CFRetain(g_apsd_identity)))
+      : nullptr;
   pthread_mutex_unlock(&g_apsd_id_mu);
   return out;
 }
