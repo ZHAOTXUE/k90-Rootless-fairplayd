@@ -1,6 +1,6 @@
 # K90 端侧 FairPlay 凭证生成：现状与接入设计
 
-> 状态：**核心算法已移植、通过宿主测试并加入 `idroid-anisetted` 构建；HTTP 自动授权端点、AuthCompat 触发与真机验证尚未实现。** 本文是下一步实现清单，不是已工作功能。
+> 状态：**核心算法已移植并通过宿主测试；`idroid-anisetted` 的 `/v1/fairplay/auto_enroll` 端点和 `AuthCompat` 触发已写入源码（尚未构建、未真机验证）。** iAuth 的离线解密仍需安装链验证（见 §5），不能把本页当作已工作功能。
 
 ## 1. 为什么需要这一步
 
@@ -37,7 +37,7 @@ NX789J 的 `userland/redwood_anisetted.mm` 已有完整自动授权函数 `FairP
 
 ### 4.1 在 `idroid-anisetted` 增加自动授权端点
 
-- 路由建议：`POST /v1/fairplay/auto_enroll`（JSON body：`dsid`、`x_token`、`storefront`、`pod?`、`force?`），与 NX789J 的触发端兼容。
+- 路由：`POST /v1/fairplay/auto_enroll`（JSON body：`dsid`、`x_token`、`storefront`、`pod?`、`force?`），**已写入源码**；调用 Apple 的 `commerce/machine/authorize`，解出 16 字节 credential 后通过回环 HTTP 导入 `idroid-fairplayd`（`POST /v1/fairplay/import`）。
 - 复用 iAuth 的 `AuthState`：`store_guid`、GSA/Store profile 头、`device_id`、`local_user_hash`、`routing_info` 都已存在；需要确认 `store_guid` 与 NX 的 `hw6` 语义一致（都为 6 字节 Android/ADI 设备标识）。
 - 将 iAuth 的 `/kbsync` 与 NX 的 `derive_machine_authorize` 区分开：前者是通用 ADI KBSYNC，后者是绑定 `(hw6, dsid, payload)` 的 FairPlay 型 212 字节 kbsync；不能混用。
 - 成功后不要直接写 iAuth 内部结构：调用 `idroid-fairplayd` 的 `POST /v1/fairplay/import`（每个 credential 16 字节）导入，保持两个 daemon 的存储格式解耦。
@@ -45,7 +45,7 @@ NX789J 的 `userland/redwood_anisetted.mm` 已有完整自动授权函数 `FairP
 
 ### 4.2 在 `auth_compat.mm` 触发
 
-- iAuth 的 `AuthCompat` 已捕获 App Store 请求的 `X-Token`、DSID、storefront（`g_dd_*`），并有 `AppStore`/`appstored` 注入；在购买/下载请求完成后异步调用本地 `auto_enroll` 即可，不阻塞原请求。
+- `AuthCompat` 已捕获 App Store 请求的 `X-Token`、DSID、storefront（`g_dd_*`）；**已在 `dd_capture_request` 中异步触发** `POST /v1/fairplay/auto_enroll`（`appstored`、buy 请求、DSID + X-Token 齐全，按 DSID 120 秒退避）。
 - 参考 NX 的 `rw_fp_should_auto_enroll`：只在 `appstored`、回环地址、`dsid != 0`、有 `x_token`、当前 DSID 未成功、未在 120 秒退避内时触发。
 - 加一个“已有 credential 就跳过”的检查；已有 16 字节 credential 时不重复占用 5 台授权。
 - 只使用回环 HTTP；不要跨进程读/写 token 日志。

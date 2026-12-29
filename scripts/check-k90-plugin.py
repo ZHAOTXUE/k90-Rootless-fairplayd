@@ -67,6 +67,12 @@ def main() -> int:
         check((PLUGIN / rel).is_file(), f"present: {rel}")
     core_text = (PLUGIN / "src/fp_enroll/redwood_fp_enroll.cpp").read_text(encoding="utf-8")
     check("SPDX-License-Identifier: GPL-3.0-or-later" in core_text, "fp_enroll core keeps GPL header")
+    anisette = (PLUGIN / "src/idroid_anisetted.mm").read_text(encoding="utf-8")
+    check("/v1/fairplay/auto_enroll" in anisette, "anisetted exposes /v1/fairplay/auto_enroll")
+    check("auto_enroll_fairplay" in anisette, "anisetted has auto_enroll_fairplay")
+    compat = (PLUGIN / "src/auth_compat.mm").read_text(encoding="utf-8")
+    check("fp_maybe_trigger_auto_enroll" in compat, "AuthCompat triggers auto_enroll")
+    check("dd_capture_request" in compat, "AuthCompat keeps the App Store request capture")
 
     for test in ("tests/test_jbroot.py", "tests/test_tweak_filter.py"):
         rc = subprocess.run([sys.executable, test], cwd=PLUGIN).returncode

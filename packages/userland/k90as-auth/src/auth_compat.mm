@@ -3132,6 +3132,69 @@ static void dd_capture_purchase_bag(id bag) {
   pthread_mutex_unlock(&g_dd_mu);
 }
 
+// ---- K90: asynchronous FairPlay credential self-enrollment trigger -----------------------
+// Runs in appstored after a buy request has supplied DSID + X-Token + storefront. It only
+// asks idroid-anisetted to enroll; it never handles credentials or logs tokens.
+static pthread_mutex_t g_fp_enroll_trig_mu = PTHREAD_MUTEX_INITIALIZER;
+static uint64_t g_fp_enroll_done_dsid = 0ULL;
+static uint64_t g_fp_enroll_last_dsid = 0ULL;
+static int64_t g_fp_enroll_last_ms = 0LL;
+
+static NSString* dd_fp_pod_from_buy_host(NSString* host) {
+  if (!host.length) return nil;
+  NSString* low = host.lowercaseString;
+  NSString* suffix = @"-buy.itunes.apple.com";
+  if (![low hasSuffix:suffix] || low.length <= suffix.length) return nil;
+  NSString* prefix = [low substringToIndex:low.length - suffix.length];
+  if (![prefix hasPrefix:@"p"] || prefix.length < 2 || prefix.length > 4) return nil;
+  for (NSUInteger i = 1; i < prefix.length; i++) {
+    unichar c = [prefix characterAtIndex:i];
+    if (c < '0' || c > '9') return nil;
+  }
+  return prefix;
+}
+
+static void fp_maybe_trigger_auto_enroll(uint64_t dsid, NSString* xToken,
+                                         NSString* buyHost, NSString* storefront) {
+  if (!g_is_appstored || dsid == 0ULL || xToken.length == 0 || xToken.length > 4096) return;
+  int64_t now = monotonic_ms();
+  pthread_mutex_lock(&g_fp_enroll_trig_mu);
+  bool done = (g_fp_enroll_done_dsid == dsid);
+  bool cooling = (g_fp_enroll_last_dsid == dsid && g_fp_enroll_last_ms > 0 &&
+                  now >= g_fp_enroll_last_ms && (now - g_fp_enroll_last_ms) < 120000LL);
+  bool go = !done && !cooling;
+  if (go) {
+    g_fp_enroll_last_dsid = dsid;
+    g_fp_enroll_last_ms = now;
+  }
+  pthread_mutex_unlock(&g_fp_enroll_trig_mu);
+  if (!go) return;
+
+  NSString* tokCopy = [xToken copy];
+  NSString* sfCopy = (storefront.length > 0) ? [storefront copy] : nil;
+  NSString* podCopy = dd_fp_pod_from_buy_host(buyHost);
+  dispatch_async(dispatch_get_global_queue(QOS_CLASS_UTILITY, 0), ^{
+    @autoreleasepool {
+      NSMutableDictionary* payload = [@{@"dsid": @(dsid), @"x_token": tokCopy} mutableCopy];
+      if (sfCopy.length > 0) payload[@"storefront"] = sfCopy;
+      if (podCopy.length > 0) payload[@"pod"] = podCopy;
+      NSData* body = [NSJSONSerialization dataWithJSONObject:payload options:0 error:nil];
+      if (!body.length) return;
+      int st = 0;
+      std::vector<uint8_t> resp;
+      bool ok = local_http("POST", "/v1/fairplay/auto_enroll", "application/json",
+                           body.bytes, body.length, &st, resp);
+      if (ok && (st == 200 || st == 409)) {
+        pthread_mutex_lock(&g_fp_enroll_trig_mu);
+        g_fp_enroll_done_dsid = dsid;
+        pthread_mutex_unlock(&g_fp_enroll_trig_mu);
+      }
+      logf("fp auto_enroll dsid=%llu status=%d ok=%d", static_cast<unsigned long long>(dsid),
+           st, ok ? 1 : 0);
+    }
+  });
+}
+
 static void dd_capture_request(id req) {
   if (!g_is_appstored || t_in_dd_fetch > 0 || ![req isKindOfClass:[NSURLRequest class]]) return;
   NSURLRequest* ur = (NSURLRequest*)req;
@@ -3182,6 +3245,9 @@ static void dd_capture_request(id req) {
     }
   }
   pthread_mutex_unlock(&g_dd_mu);
+  if (isBuy && dd_is_buy_host(host) && dsid > 0ULL && xtok.length > 0) {
+    fp_maybe_trigger_auto_enroll(dsid, xtok, host, sf);
+  }
 }
 
 static NSURLSession* dd_http_session() {

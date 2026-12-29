@@ -86,9 +86,10 @@ iAuth `idroid-fairplayd` 不能自行生成 16 字节 FairPlay 凭证：它只�
 
 社区 K90 插件描述声称“机内自生成 16 字节 FairPlay 凭证”，这部分**不在 iAuth 里**。当前进展：
 
-- 已从 NX789J（commit `64426ec1`）移植 `redwood_fp_enroll.{h,cpp}`、`redwood_fp_enroll_assets.h` 到 [`src/fp_enroll/`](src/fp_enroll/)，保留 GPL-3.0 头和 appleseum 署名；并已加入 `idroid-anisetted` 的编译/链接行（尚未调用）。
+- 已从 NX789J（commit `64426ec1`）移植 `redwood_fp_enroll.{h,cpp}`、`redwood_fp_enroll_assets.h` 到 [`src/fp_enroll/`](src/fp_enroll/)，保留 GPL-3.0 头和 appleseum 署名；并已加入 `idroid-anisetted` 的编译/链接行。
+- 已在 `idroid-anisetted.mm` 增加 `POST /v1/fairplay/auto_enroll`（调用 Apple `commerce/machine/authorize`、解 keybag、把 16 字节 credential 经回环 HTTP 导入 `idroid-fairplayd`），并在 `auth_compat.mm` 的 `appstored` buy 请求捕获处异步触发；已加入 5 台授权上限标记与已有 credential 跳过逻辑。
 - 已在 Linux 宿主上跑通 `tests/test_fp_enroll_host.py` 的 7 组 ASan/UBSan 测试（32 个 kbsync 向量、keybag 派生、SIDB、端到端合成授权、篡改拒绝），需要 MbedTLS 3.6.2。
-- **尚未完成**：在 `idroid-anisetted` 增加 `/v1/fairplay/auto_enroll` 端点、在 `AuthCompat` 捕获 App Store X-Token/DSID 后触发、把生成的 credential 导入 `idroid-fairplayd`。完整接口设计见 [K90-FP-ENROLL.md](K90-FP-ENROLL.md)。
+- **尚未完成/未验证**：上述端点与触发代码尚未在 macOS/Xcode 编译（当前 CI 首先卡在 xargs/MbedTLS include，已修），也未在 K90 真机上试过；`idroid-fairplayd` 仍依赖 `installd` 钩子/安装后解密路径（见 5.2 与 K90-FP-ENROLL §5），所以不能认为“自充 + 离线解密”已闭环。完整接口设计见 [K90-FP-ENROLL.md](K90-FP-ENROLL.md)。
 - 另一个未验证点：iAuth 的 `idroid-fairplayd` 依赖 `installd` 钩子接受解密后二进制，而 K90 硬排除 `installd`；即使凭证能生成，安装链可能仍需改为“安装后离线解密/重签”路径（见 5.2 与 K90-FP-ENROLL §5）。
 
 ### 5.2 注入目标缺失

@@ -21,6 +21,7 @@
 #include <cstdlib>
 #include <cstring>
 #include <ctime>
+#include <dirent.h>
 #include <fcntl.h>
 #include <limits>
 #include <map>
@@ -36,6 +37,8 @@
 #include <unistd.h>
 #include <unordered_map>
 #include <vector>
+
+#include "redwood_fp_enroll.h"
 
 @interface IDroidAnisetteNoRedirectDelegate : NSObject <NSURLSessionTaskDelegate>
 @end
@@ -499,6 +502,147 @@ NSData* encode_xml_plist(NSDictionary* dict) {
                                                      error:nil];
 }
 
+// ---- K90 FairPlay auto-enrollment helpers -------------------------------------------------
+
+std::string fp_lower_ascii(std::string s) {
+  for (char& c : s) {
+    if (c >= 'A' && c <= 'Z') c = static_cast<char>(c - ('A' - 'a'));
+  }
+  return s;
+}
+
+bool fp_contains_ci(const std::string& hay, const char* needle) {
+  if (!needle || !needle[0]) return false;
+  std::string h = fp_lower_ascii(hay);
+  std::string n = fp_lower_ascii(needle);
+  return h.find(n) != std::string::npos;
+}
+
+bool fp_is_limit_failure(const std::string& failure_type, const std::string& message) {
+  if (failure_type == "2015" || failure_type == "3005" || failure_type == "5002") return true;
+  return fp_contains_ci(message, "5 computers") ||
+         fp_contains_ci(message, "authorized 5") ||
+         fp_contains_ci(message, "deauthorize") ||
+         fp_contains_ci(message, "authorization limit");
+}
+
+bool fp_is_auth_expired(long http_status, const std::string& failure_type) {
+  if (http_status == 401 || http_status == 403) return true;
+  return failure_type == "2002" || failure_type == "2034" ||
+         failure_type == "2042" || failure_type == "5000";
+}
+
+bool fp_build_pod_url(const std::string& pod, std::string* out) {
+  if (!out || pod.empty()) return false;
+  const char* p = pod.c_str();
+  if (*p == 'p' || *p == 'P') p++;
+  if (*p < '0' || *p > '9') return false;
+  unsigned long v = 0;
+  size_t digits = 0;
+  while (p[digits]) {
+    if (p[digits] < '0' || p[digits] > '9' || digits >= 3) return false;
+    v = v * 10UL + static_cast<unsigned long>(p[digits] - '0');
+    digits++;
+  }
+  if (v < 1 || v > 999) return false;
+  char buf[96];
+  int n = snprintf(buf, sizeof(buf), "https://p%lu-buy.itunes.apple.com/commerce/machine/authorize", v);
+  if (n <= 0 || static_cast<size_t>(n) >= sizeof(buf)) return false;
+  *out = buf;
+  return true;
+}
+
+// Synchronous loopback POST used to hand a 16-byte credential to idroid-fairplayd (port 6968).
+// We use a raw socket instead of NSURLSession here to avoid ATS/URLSession re-entry questions.
+bool fp_local_import_credential(const uint8_t credential[16], int* status_out) {
+  if (status_out) *status_out = 0;
+  if (!credential) return false;
+  int fd = socket(AF_INET, SOCK_STREAM, 0);
+  if (fd < 0) return false;
+  struct timeval tv = {8, 0};
+  (void)setsockopt(fd, SOL_SOCKET, SO_RCVTIMEO, &tv, sizeof(tv));
+  (void)setsockopt(fd, SOL_SOCKET, SO_SNDTIMEO, &tv, sizeof(tv));
+  struct sockaddr_in sa;
+  memset(&sa, 0, sizeof(sa));
+  sa.sin_family = AF_INET;
+  sa.sin_port = htons(6968);
+  sa.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
+  if (connect(fd, reinterpret_cast<struct sockaddr*>(&sa), sizeof(sa)) != 0) {
+    close(fd);
+    return false;
+  }
+  char hdr[256];
+  int hn = snprintf(hdr, sizeof(hdr),
+                    "POST /v1/fairplay/import HTTP/1.1\r\n"
+                    "Host: 127.0.0.1\r\n"
+                    "Content-Type: application/octet-stream\r\n"
+                    "Content-Length: 16\r\n"
+                    "Connection: close\r\n\r\n");
+  if (hn <= 0 || static_cast<size_t>(hn) >= sizeof(hdr)) {
+    close(fd);
+    return false;
+  }
+  const uint8_t* parts[2] = {reinterpret_cast<const uint8_t*>(hdr), credential};
+  size_t lens[2] = {static_cast<size_t>(hn), 16u};
+  for (int part = 0; part < 2; part++) {
+    const uint8_t* p = parts[part];
+    size_t left = lens[part];
+    while (left > 0) {
+      ssize_t w = send(fd, p, left, 0);
+      if (w < 0 && errno == EINTR) continue;
+      if (w <= 0) {
+        close(fd);
+        return false;
+      }
+      p += w;
+      left -= static_cast<size_t>(w);
+    }
+  }
+  char resp[1024];
+  ssize_t rn = recv(fd, resp, sizeof(resp) - 1, 0);
+  close(fd);
+  if (rn <= 0) return false;
+  resp[rn] = '\0';
+  int st = 0;
+  const char* sp = strchr(resp, ' ');
+  if (sp) st = atoi(sp + 1);
+  if (status_out) *status_out = st;
+  return st >= 200 && st < 300;
+}
+
+bool fp_credentials_present(const std::string& state_dir) {
+  std::string dir = state_dir + "/fairplay/credentials";
+  DIR* d = opendir(dir.c_str());
+  if (!d) return false;
+  bool found = false;
+  struct dirent* ent = nullptr;
+  while ((ent = readdir(d)) != nullptr) {
+    const char* name = ent->d_name;
+    size_t n = name ? strlen(name) : 0;
+    if (n > 4 && strcmp(name + n - 4, ".bin") == 0) {
+      found = true;
+      break;
+    }
+  }
+  closedir(d);
+  return found;
+}
+
+bool fp_limit_marker_present(const std::string& state_dir, uint64_t dsid) {
+  std::string path = state_dir + "/fp_enroll_limit_" + std::to_string(dsid);
+  return access(path.c_str(), F_OK) == 0;
+}
+
+void fp_write_limit_marker(const std::string& state_dir, uint64_t dsid) {
+  std::string path = state_dir + "/fp_enroll_limit_" + std::to_string(dsid);
+  int fd = open(path.c_str(), O_WRONLY | O_CREAT | O_TRUNC | O_NOFOLLOW, 0600);
+  if (fd >= 0) {
+    const char msg[] = "max_5_computers\n";
+    (void)write(fd, msg, sizeof(msg) - 1);
+    close(fd);
+  }
+}
+
 struct StoreProvSlot {
   bool active = false;
   bool is_store_amd = true;
@@ -889,6 +1033,183 @@ class AuthState {
       if (err_out) *err_out = e.what();
       return false;
     }
+  }
+
+  NSDictionary* auto_enroll_fairplay(uint64_t dsid, NSString* xToken, NSString* storefront,
+                                     NSString* pod, bool force, int* http_status) {
+    auto fail = [&](int st, NSString* err) -> NSDictionary* {
+      if (http_status) *http_status = st;
+      return @{@"status": @"error",
+               @"error": err ?: @"unknown",
+               @"dsid": [NSString stringWithFormat:@"%llu", static_cast<unsigned long long>(dsid)]};
+    };
+    if (http_status) *http_status = 500;
+    if (dsid == 0ULL || dsid == UINT64_MAX || dsid == (UINT64_MAX - 1)) {
+      return fail(400, @"invalid_dsid");
+    }
+    if (![xToken isKindOfClass:[NSString class]] || xToken.length == 0 || xToken.length > 4096) {
+      return fail(400, @"missing_x_token");
+    }
+    if (fp_limit_marker_present(state_dir_, dsid) && !force) {
+      if (http_status) *http_status = 409;
+      return @{@"status": @"limit_reached", @"error": @"max_5_computers",
+               @"dsid": [NSString stringWithFormat:@"%llu", static_cast<unsigned long long>(dsid)]};
+    }
+    if (fp_credentials_present(state_dir_) && !force) {
+      if (http_status) *http_status = 200;
+      return @{@"status": @"already_enrolled", @"dsid":
+               [NSString stringWithFormat:@"%llu", static_cast<unsigned long long>(dsid)]};
+    }
+
+    std::string perr;
+    NSDictionary* gsa = get_gsa_anisette(false, &perr);
+    NSDictionary* amd = get_store_amd(false, &perr);
+    if (!gsa || !amd) {
+      return fail(503, @"anisette_unavailable");
+    }
+
+    std::string guid;
+    std::string device_id;
+    std::string local_user_hash;
+    std::string routing_info;
+    {
+      std::lock_guard<std::mutex> lk(mu_);
+      guid = store_guid_;
+      device_id = device_id_;
+      local_user_hash = local_user_hash_;
+      routing_info = routing_info_;
+    }
+    std::vector<uint8_t> hwvec;
+    if (!from_hex(guid, hwvec) || hwvec.size() != 6) {
+      return fail(500, @"invalid_store_guid");
+    }
+    uint8_t hw6[6];
+    memcpy(hw6, hwvec.data(), sizeof(hw6));
+
+    uint8_t kbsync[rw_fp_enroll::kStoreKbsyncBytes] = {};
+    uint8_t payload[rw_fp_enroll::kSessionPayloadBytes] = {};
+    std::string kberr;
+    if (!rw_fp_enroll::derive_machine_authorize(hw6, dsid, kbsync, payload, &kberr)) {
+      rw_fp_enroll::secure_zero(hw6, sizeof(hw6));
+      return fail(500, @"kbsync_derive_failed");
+    }
+    std::vector<uint8_t> kvec(kbsync, kbsync + sizeof(kbsync));
+    std::string kbsync_b64 = apple_auth::base64(kvec);
+    rw_fp_enroll::secure_zero(kbsync, sizeof(kbsync));
+
+    std::string target_url = "https://buy.itunes.apple.com/commerce/machine/authorize";
+    if (pod.length > 0 && pod.UTF8String != nullptr) {
+      std::string pod_url;
+      if (fp_build_pod_url(std::string(pod.UTF8String), &pod_url)) target_url = pod_url;
+    }
+
+    NSDictionary* plist = @{
+      @"kbsync": [NSString stringWithUTF8String:kbsync_b64.c_str()],
+      @"guid": [NSString stringWithUTF8String:guid.c_str()],
+      @"machineName": @"K90Mac",
+      @"ownerDsid": @(dsid),
+      @"needDiv": @"1",
+      @"xToken": xToken,
+      @"reason": @"refetchApps",
+    };
+    NSData* body = encode_xml_plist(plist);
+    if (!body.length) {
+      rw_fp_enroll::secure_zero(payload, sizeof(payload));
+      rw_fp_enroll::secure_zero(hw6, sizeof(hw6));
+      return fail(500, @"plist_encode_failed");
+    }
+
+    NSString* dsidStr = [NSString stringWithFormat:@"%llu", static_cast<unsigned long long>(dsid)];
+    NSMutableDictionary<NSString*, NSString*>* hdrs = [NSMutableDictionary dictionary];
+    hdrs[@"User-Agent"] = [NSString stringWithUTF8String:kStoreProvUserAgent];
+    hdrs[@"Content-Type"] = @"application/x-apple-plist";
+    hdrs[@"Accept-Language"] = @"en-US";
+    hdrs[@"X-MMe-Client-Info"] = [NSString stringWithUTF8String:kClientInfoGsa];
+    hdrs[@"X-FM-Dsid"] = dsidStr;
+    hdrs[@"X-Dsid"] = dsidStr;
+    hdrs[@"ICloud-DSID"] = dsidStr;
+    hdrs[@"X-Token"] = xToken;
+    hdrs[@"X-Apple-I-Client-Time"] = [NSString stringWithUTF8String:utc_iso8601(time(nullptr)).c_str()];
+    hdrs[@"X-Apple-Locale"] = @"en_US";
+    hdrs[@"X-Apple-I-TimeZone"] = @"UTC";
+    if (!device_id.empty()) hdrs[@"X-Mme-Device-Id"] = [NSString stringWithUTF8String:device_id.c_str()];
+    if (!local_user_hash.empty()) hdrs[@"X-Apple-I-MD-LU"] = [NSString stringWithUTF8String:local_user_hash.c_str()];
+    if (!routing_info.empty()) hdrs[@"X-Apple-I-MD-RINFO"] = [NSString stringWithUTF8String:routing_info.c_str()];
+    for (NSString* k in @[@"X-Apple-I-MD", @"X-Apple-I-MD-M", @"X-Apple-I-MD-RINFO"]) {
+      if ([gsa[k] isKindOfClass:[NSString class]] && [(NSString*)gsa[k] length] > 0) hdrs[k] = gsa[k];
+    }
+    for (NSString* k in @[@"X-Apple-AMD", @"X-Apple-AMD-M", @"X-Apple-AMD-RINFO"]) {
+      if ([amd[k] isKindOfClass:[NSString class]] && [(NSString*)amd[k] length] > 0) hdrs[k] = amd[k];
+    }
+    if ([storefront isKindOfClass:[NSString class]] && storefront.length > 0) {
+      hdrs[@"X-Apple-Store-Front"] = storefront;
+    }
+
+    HttpResponseEx resp = sync_https_request_ex(@"POST", [NSString stringWithUTF8String:target_url.c_str()], hdrs, body, false);
+    if (resp.amd_action.length > 0) {
+      std::string aerr;
+      (void)get_store_amd(true, &aerr);
+      resp = sync_https_request_ex(@"POST", [NSString stringWithUTF8String:target_url.c_str()], hdrs, body, false);
+    }
+
+    std::string ferr;
+    NSDictionary* doc = parse_plist_dict(resp.body, &ferr);
+    std::string ft = doc ? plist_scalar_str(doc[@"failureType"]) : "";
+    std::string msg = doc ? plist_scalar_str(doc[@"customerMessage"]) : "";
+    if (doc && [doc[@"dialog"] isKindOfClass:[NSDictionary class]]) {
+      NSDictionary* dd = (NSDictionary*)doc[@"dialog"];
+      msg += " " + plist_scalar_str(dd[@"message"]) + " " + plist_scalar_str(dd[@"explanation"]);
+    }
+    if (fp_is_limit_failure(ft, msg)) {
+      fp_write_limit_marker(state_dir_, dsid);
+      rw_fp_enroll::secure_zero(payload, sizeof(payload));
+      rw_fp_enroll::secure_zero(hw6, sizeof(hw6));
+      if (http_status) *http_status = 409;
+      return @{@"status": @"limit_reached", @"error": @"max_5_computers",
+               @"dsid": dsidStr, @"failure_type": [NSString stringWithUTF8String:ft.c_str()]};
+    }
+    if (fp_is_auth_expired(resp.status, ft)) {
+      rw_fp_enroll::secure_zero(payload, sizeof(payload));
+      rw_fp_enroll::secure_zero(hw6, sizeof(hw6));
+      if (http_status) *http_status = 401;
+      return @{@"status": @"session_expired", @"error": @"auth_expired",
+               @"dsid": dsidStr, @"failure_type": [NSString stringWithUTF8String:ft.c_str()]};
+    }
+    NSData* keybag = doc ? extract_binary_field(doc, @"keybag") : nil;
+    if (resp.status != 200 || !ft.empty() || !keybag.length) {
+      rw_fp_enroll::secure_zero(payload, sizeof(payload));
+      rw_fp_enroll::secure_zero(hw6, sizeof(hw6));
+      if (http_status) *http_status = 502;
+      return @{@"status": @"error", @"error": @"authorize_rejected",
+               @"dsid": dsidStr, @"http_status": @(resp.status),
+               @"failure_type": [NSString stringWithUTF8String:ft.c_str()]};
+    }
+
+    rw_fp_enroll::EnrollResult eres;
+    std::string uerr;
+    bool unwrapped = rw_fp_enroll::unwrap_keybag_to_keys(
+        static_cast<const uint8_t*>(keybag.bytes), keybag.length, payload, hw6, dsid, eres, &uerr);
+    rw_fp_enroll::secure_zero(payload, sizeof(payload));
+    rw_fp_enroll::secure_zero(hw6, sizeof(hw6));
+    if (!unwrapped || eres.keys.empty()) {
+      eres.clear();
+      return fail(502, @"keybag_unwrap_failed");
+    }
+
+    size_t written = 0;
+    for (const auto& ak : eres.keys) {
+      int imp_st = 0;
+      if (fp_local_import_credential(ak.credential, &imp_st)) written++;
+    }
+    uint32_t uid = eres.user_id;
+    eres.clear();
+    if (written == 0) {
+      return fail(502, @"fairplayd_import_failed");
+    }
+    if (http_status) *http_status = 200;
+    return @{@"status": @"ok",
+             @"user_id": [NSString stringWithFormat:@"%08x", uid],
+             @"keys_written": @(written)};
   }
 
   NSDictionary* configurator_status() {
@@ -2399,6 +2720,25 @@ void* handle_http_client(void* arg) {
       } else {
         write_json(fd, 503, "Service Unavailable",
                    @{@"error": [NSString stringWithUTF8String:err.c_str()]});
+      }
+    } else if (method == "POST" && (path == "/v1/fairplay/auto_enroll" || path == "/fairplay/auto_enroll")) {
+      NSData* jd = [NSData dataWithBytes:req_body.data() length:req_body.size()];
+      id obj = req_body.empty() ? nil : [NSJSONSerialization JSONObjectWithData:jd options:0 error:nil];
+      if (![obj isKindOfClass:[NSDictionary class]]) {
+        write_json(fd, 400, "Bad Request", @{@"status": @"error", @"error": @"invalid_json"});
+      } else {
+        NSDictionary* j = (NSDictionary*)obj;
+        uint64_t dsid = strtoull(plist_scalar_str(j[@"dsid"]).c_str(), nullptr, 10);
+        NSString* xtok = [j[@"x_token"] isKindOfClass:[NSString class]] ? j[@"x_token"] : nil;
+        NSString* sf = [j[@"storefront"] isKindOfClass:[NSString class]] ? j[@"storefront"] : nil;
+        NSString* pod = [j[@"pod"] isKindOfClass:[NSString class]] ? j[@"pod"] : nil;
+        bool force = [j[@"force"] isKindOfClass:[NSNumber class]] && [(NSNumber*)j[@"force"] boolValue];
+        int st = 500;
+        NSDictionary* res = g_state->auto_enroll_fairplay(dsid, xtok, sf, pod, force, &st);
+        const char* text = (st == 200) ? "OK" : (st == 400 ? "Bad Request" :
+                           (st == 401 ? "Unauthorized" : (st == 409 ? "Conflict" :
+                           (st == 503 ? "Service Unavailable" : "Bad Gateway"))));
+        write_json(fd, st, text, res ?: @{@"status": @"error"});
       }
     } else if (method == "GET" && path == "/v1/configurator/status") {
       write_json(fd, 200, "OK", g_state->configurator_status());
