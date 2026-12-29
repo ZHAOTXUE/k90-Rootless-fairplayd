@@ -52,7 +52,7 @@ xcrun -sdk iphoneos clang++ \
   -DIDROID_PKG_VERSION="\"$VERSION\"" \
   -I"$DIR/deps/iOSStore/app/src/main/cpp" \
   -isystem "$DIR/build/deps/include" \
-  -framework Foundation -lz -lpthread \
+  -framework Foundation -framework Security -lz -lpthread \
   "$DIR/src/idroid_nacd.mm" \
   "$DIR/build/deps/lib/libipa_nac_ios.a" \
   "$DIR/build/deps/lib/libunicorn_arm64.a" \

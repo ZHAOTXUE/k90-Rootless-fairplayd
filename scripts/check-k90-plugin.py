@@ -27,7 +27,7 @@ def check(cond: bool, msg: str) -> None:
 def main() -> int:
     control = (PLUGIN / "DEBIAN" / "control").read_text(encoding="utf-8")
     check("Package: dev.k90as.appleauth" in control, "package id is dev.k90as.appleauth")
-    check("Version: 0.7.0-k90.2" in control, "package version is 0.7.0-k90.2")
+    check("Version: 0.7.0-k90.3" in control, "package version is 0.7.0-k90.3")
     check("Depends: ellekit" in control, "depends on ellekit")
 
     build = (PLUGIN / "build.sh").read_text(encoding="utf-8")
@@ -73,6 +73,9 @@ def main() -> int:
     compat = (PLUGIN / "src/auth_compat.mm").read_text(encoding="utf-8")
     check("fp_maybe_trigger_auto_enroll" in compat, "AuthCompat triggers auto_enroll")
     check("dd_capture_request" in compat, "AuthCompat keeps the App Store request capture")
+    check("apsd_identity.inc" in compat, "AuthCompat includes apsd APNs identity hooks")
+    check((PLUGIN / "src/rw_apns_crypto.h").is_file(), "present: src/rw_apns_crypto.h")
+    check((PLUGIN / "src/apns_mint.inc").is_file(), "present: src/apns_mint.inc")
 
     for test in ("tests/test_jbroot.py", "tests/test_tweak_filter.py"):
         rc = subprocess.run([sys.executable, test], cwd=PLUGIN).returncode

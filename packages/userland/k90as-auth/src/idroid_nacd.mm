@@ -16,6 +16,7 @@
 
 #import <CommonCrypto/CommonDigest.h>
 #import <Foundation/Foundation.h>
+#import <Security/Security.h>
 
 #include "assets/dyld_export.h"
 #include "assets/sap_archive.h"
@@ -31,6 +32,7 @@
 #include "sap/sap_machine.h"
 #include "sap/sap_prelinked.h"
 #include "sap/sap_shims.h"
+#include "rw_apns_crypto.h"
 
 #include <arpa/inet.h>
 #include <algorithm>
@@ -55,7 +57,9 @@
 #include <string_view>
 #include <sys/socket.h>
 #include <sys/stat.h>
+#include <sys/sysctl.h>
 #include <sys/time.h>
+#include <sys/types.h>
 #include <unistd.h>
 #include <utility>
 #include <vector>
@@ -496,6 +500,9 @@ struct SyntheticIdentity {
     }
   }
 };
+
+// --- APNs identity minting (see apns_mint.inc) ---
+#include "apns_mint.inc"
 
 // --- Extra shims for macOS 27 AppleAccount.framework NAC inside Unicorn ARM64 ---
 
@@ -1099,6 +1106,42 @@ class NacDaemon {
     return ok;
   }
 
+  bool ensure_apns_identity(bool force, ApnsMintResult& res) {
+    pthread_mutex_lock(&mu_);
+    if (engine_) {
+      teardown_session_locked();
+      engine_.reset();
+    }
+    bool ok = apns_ensure(state_dir_, force, res);
+    if (ok && res.minted) ++apns_minted_count_;
+    if (ok) {
+      apns_last_error_.clear();
+    } else {
+      apns_last_error_ = res.error;
+    }
+    pthread_mutex_unlock(&mu_);
+    return ok;
+  }
+
+  NSDictionary* apns_status_dict() {
+    pthread_mutex_lock(&mu_);
+    ApnsStatus apns = apns_inspect_status(state_dir_);
+    uint64_t mc = apns_minted_count_;
+    std::string le = apns_last_error_.empty() ? apns.last_error : apns_last_error_;
+    pthread_mutex_unlock(&mu_);
+    return @{
+      @"ok": @YES,
+      @"apns_ready": @(apns.valid),
+      @"issuer": [NSString stringWithUTF8String:apns.issuer.c_str()] ?: @"",
+      @"not_after": @(static_cast<long long>(apns.not_after)),
+      @"days_remaining": @(static_cast<long long>(apns.days_remaining)),
+      @"needs_renewal": @(apns.needs_renewal),
+      @"apsd_cached": @(apns.apsd_cached),
+      @"minted_count": @(static_cast<unsigned long long>(mc)),
+      @"last_error": [NSString stringWithUTF8String:le.c_str()] ?: @"",
+    };
+  }
+
   bool sign(const uint8_t* data, size_t len, Bytes& sig_out, std::string* err_out) {
     pthread_mutex_lock(&mu_);
     bool ok = sign_locked(data, len, sig_out, err_out);
@@ -1123,12 +1166,20 @@ class NacDaemon {
     NSString* serStr = engine_
         ? [NSString stringWithUTF8String:engine_->identity().serial_number.c_str()]
         : @"";
+    ApnsStatus apns = apns_inspect_status(state_dir_);
+    uint64_t amc = apns_minted_count_;
+    std::string ale = apns_last_error_;
     pthread_mutex_unlock(&mu_);
     return @{
       @"ok": @YES,
       @"version": @IDROID_PKG_VERSION,
-      @"signer": @"idroid-nacd (Unicorn ARM64 + AppleAccount 26A434)",
+      @"signer": @"idroid-nacd (Unicorn ARM64 + AppleAccount 26A434 + APNs mint)",
       @"appleaccount_cached": @(cached),
+      @"apsd_cached": @(apns.apsd_cached),
+      @"apns_ready": @(apns.valid),
+      @"apns_days_remaining": @(static_cast<long long>(apns.days_remaining)),
+      @"apns_minted_count": @(static_cast<unsigned long long>(amc)),
+      @"apns_last_error": [NSString stringWithUTF8String:ale.c_str()] ?: @"",
       @"engine_ready": @(eng),
       @"session_ready": @(sess),
       @"identity_source": idSrc,
@@ -1355,6 +1406,8 @@ class NacDaemon {
   Bytes cached_cert_;
   uint64_t handshakes_ = 0;
   uint64_t signed_count_ = 0;
+  uint64_t apns_minted_count_ = 0;
+  std::string apns_last_error_;
 };
 
 NacDaemon* g_daemon = nullptr;
@@ -1456,6 +1509,24 @@ void* handle_client(void* arg) {
 
     if (method == "GET" && (path == "/health" || path == "/absinthe-healthz")) {
       write_json(fd, 200, "OK", g_daemon->health());
+    } else if (method == "GET" && (path == "/v1/apns/status" || path == "/apns/status")) {
+      write_json(fd, 200, "OK", g_daemon->apns_status_dict());
+    } else if (method == "POST" && (path == "/v1/apns/mint" || path == "/apns/mint")) {
+      bool force = target.find("force=1") != std::string::npos;
+      ApnsMintResult res;
+      bool ok = g_daemon->ensure_apns_identity(force, res);
+      NSDictionary* body = @{
+        @"ok": @(ok),
+        @"skipped": @(res.skipped),
+        @"minted": @(res.minted),
+        @"p12_bytes": @(static_cast<unsigned long long>(res.p12_bytes)),
+        @"issuer": [NSString stringWithUTF8String:res.issuer.c_str()] ?: @"",
+        @"days_remaining": @(static_cast<long long>(res.days_remaining)),
+        @"apsd_restarted": @(res.apsd_restarted),
+        @"duration_ms": @(static_cast<long long>(res.duration_ms)),
+        @"error": [NSString stringWithUTF8String:res.error.c_str()] ?: @"",
+      };
+      write_json(fd, ok ? 200 : 503, ok ? "OK" : "Service Unavailable", body);
     } else if (method == "POST" && (path == "/absinthe-sign" || path == "/absinthe")) {
       const uint8_t* bptr =
           (buf.size() > hdr_end) ? (buf.data() + hdr_end) : reinterpret_cast<const uint8_t*>("");
@@ -1492,6 +1563,8 @@ int main(int argc, char** argv) {
     std::string state_dir = default_state_dir();
     bool test_once = false;
     bool fetch_only = false;
+    bool mint_apns = false;
+    bool apns_status = false;
 
     for (int i = 1; i < argc; ++i) {
       if (strcmp(argv[i], "--port") == 0 && i + 1 < argc) {
@@ -1502,6 +1575,10 @@ int main(int argc, char** argv) {
         test_once = true;
       } else if (strcmp(argv[i], "--fetch-only") == 0) {
         fetch_only = true;
+      } else if (strcmp(argv[i], "--mint-apns") == 0) {
+        mint_apns = true;
+      } else if (strcmp(argv[i], "--apns-status") == 0) {
+        apns_status = true;
       }
     }
 
@@ -1518,6 +1595,26 @@ int main(int argc, char** argv) {
 
     if (fetch_only) {
       return daemon.ensure_image_cached() ? 0 : 1;
+    }
+
+    if (apns_status) {
+      NSDictionary* d = daemon.apns_status_dict();
+      NSData* jd = [NSJSONSerialization dataWithJSONObject:d options:0 error:nil];
+      if (jd) {
+        fwrite(jd.bytes, 1, jd.length, stdout);
+        fputc('\n', stdout);
+      }
+      return 0;
+    }
+
+    if (mint_apns) {
+      ApnsMintResult res;
+      bool ok = daemon.ensure_apns_identity(false, res);
+      logf("APNS CLI mint ok=%d skipped=%d minted=%d p12=%zu days=%lld restarted=%d err=%s",
+           ok, res.skipped, res.minted, res.p12_bytes,
+           static_cast<long long>(res.days_remaining), res.apsd_restarted,
+           res.error.c_str());
+      return ok ? 0 : 1;
     }
 
     if (test_once) {

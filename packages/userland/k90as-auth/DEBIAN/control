@@ -1,6 +1,6 @@
 Package: dev.k90as.appleauth
 Name: K90 Apple Auth
-Version: 0.7.0-k90.2
+Version: 0.7.0-k90.3
 Architecture: iphoneos-arm64
 Depends: ellekit (>= 1.2)
 Conflicts: dev.idroid.ext.appleauth
@@ -10,12 +10,12 @@ Author: K90 Apple Services contributors; original iAuth by weishu (tiann/iauth)
 Original-Author: weishu
 Section: System
 Homepage: https://github.com/tiann/iauth
-Description: K90 pure Rootless Apple Account / App Store plugin (GPL-3.0 fork of iAuth 0.7.0).
+Description: K90 pure Rootless Apple Account / App Store / APNs plugin (GPL-3.0 fork of iAuth 0.7.0).
  UNOFFICIAL experimental port. Targets REDMI K90 HackiOS (iOS 26.6.2, /var/jb
  Rootless). Provides local Anisette/KBSYNC/SAP-200 and NAC services, App Store
- purchase/download and AuthKit/iCloud hooks, and an offline FairPlay decrypt
- daemon for user-imported credentials. This fork removes K90-denylisted hook
- targets (installd, mobileactivationd) and adds on-device FairPlay credential
- self-enrollment in idroid-anisetted. The post-install decrypt/install chain is
- still unverified on K90. Requires ElleKit, K90 Rootless and tweak injection
- enabled. Use a test Apple Account only.
+ purchase/download and AuthKit/iCloud hooks, an offline FairPlay decrypt
+ daemon, and on-device APNs identity minting with apsd client-identity hooks.
+ This fork removes K90-denylisted hook targets (installd, mobileactivationd) and
+ adds on-device FairPlay credential self-enrollment in idroid-anisetted.
+ Requires ElleKit, K90 Rootless and tweak injection enabled. Use a test
+ Apple Account only.

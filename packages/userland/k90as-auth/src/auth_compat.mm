@@ -90,6 +90,7 @@ bool g_is_accountsd = false;
 bool g_is_appleaccountd = false;
 bool g_is_cdpd = false;
 bool g_is_mad = false;
+bool g_is_apsd = false;
 bool g_wants_baa_hooks = false;
 bool g_wants_aa_hooks = false;
 bool g_wants_icloud_align = false;
@@ -5799,6 +5800,8 @@ static BOOL hook_kb_import(id, SEL, id, NSError* __autoreleasing* error) {
 // Hook installer + dynamic NSBundle / dyld re-hook
 // ============================================================================
 
+#include "apsd_identity.inc"
+
 void install_all_hooks() {
   pthread_mutex_lock(&g_hook_mu);
   int added = 0;
@@ -6050,6 +6053,8 @@ void install_all_hooks() {
                          true, (IMP)hook_mi_validate_sig, (IMP*)&orig_mi_validate_sig);
   }
 
+  if (g_is_apsd) install_apsd_identity_hooks();
+
   pthread_mutex_unlock(&g_hook_mu);
   if (added > 0) {
     logf("installed %d ObjC hooks (auth=%d store=%d cdpd=%d akd=%d installd=%d)",
@@ -6134,6 +6139,7 @@ static void auth_compat_init(void) {
   g_is_appleaccountd = (strcmp(g_proc, "appleaccountd") == 0);
   g_is_cdpd = (strcmp(g_proc, "cdpd") == 0);
   g_is_mad = (strcmp(g_proc, "mobileactivationd") == 0);
+  g_is_apsd = (strcmp(g_proc, "apsd") == 0);
 
   g_wants_baa_hooks = g_is_akd || g_is_preferences || g_is_appleaccountd || g_is_accountsd || g_is_appstore;
   g_wants_aa_hooks = g_is_preferences || g_is_appleaccountd || g_is_accountsd ||
