@@ -41,7 +41,7 @@ jobs:
     # macOS 26 image defaults to Xcode 26.6 with iOS 26.5/26.6 SDK, the closest match to
     # K90's iOS 26.6.2. (macos-15 also works but defaults to Xcode 16.4 and must select
     # Xcode_26 explicitly; the Select Xcode step below handles either image.)
-    runs-on: macos-15
+    runs-on: macos-26
     timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
