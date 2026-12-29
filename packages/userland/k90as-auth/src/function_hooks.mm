@@ -160,8 +160,8 @@ int install_function_hooks(const char *process) {
   static const char *const kKeychainProcs[] = {
       "akd", "accountsd", "appleaccountd", "cdpd", "cloudd", "apsd",
       "com.apple.sbd", "bird", "com.apple.CloudDocs.iCloudDrive",
-      "com.apple.CloudDocs.iCloudDriveFileProvider", "cloudphotod",
-      "syncdefaultsd", "dataaccessd",
+      "com.apple.CloudDocs.iCloudDriveFileProvider", "com.apple.CloudDocs.MobileDocuments",
+      "cloudphotod", "syncdefaultsd", "dataaccessd",
       "calaccessd", "ProtectedCloudKeySyncing", "icloudmailagent",
       "ind", "identityservicesd", "familycircled", "Preferences",
       "AppStore", "appstored", "amsaccountsd", "itunesstored", "amsengagementd",

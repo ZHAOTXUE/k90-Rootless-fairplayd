@@ -6114,8 +6114,8 @@ static void auth_compat_init(void) {
       "Preferences", "Setup", "PurpleBuddy", "cloudd", "apsd", "ind",
       "identityservicesd", "familycircled",
       "com.apple.sbd", "bird", "com.apple.CloudDocs.iCloudDrive",
-      "com.apple.CloudDocs.iCloudDriveFileProvider", "cloudphotod",
-      "syncdefaultsd", "dataaccessd",
+      "com.apple.CloudDocs.iCloudDriveFileProvider", "com.apple.CloudDocs.MobileDocuments",
+      "cloudphotod", "syncdefaultsd", "dataaccessd",
       "calaccessd", "ProtectedCloudKeySyncing", "icloudmailagent",
   };
   static const char* const kStoreProcs[] = {
@@ -6144,6 +6144,7 @@ static void auth_compat_init(void) {
                      strcmp(g_proc, "bird") == 0 ||
                      strcmp(g_proc, "com.apple.CloudDocs.iCloudDrive") == 0 ||
                      strcmp(g_proc, "com.apple.CloudDocs.iCloudDriveFileProvider") == 0 ||
+                     strcmp(g_proc, "com.apple.CloudDocs.MobileDocuments") == 0 ||
                      strcmp(g_proc, "cloudphotod") == 0 ||
                      strcmp(g_proc, "syncdefaultsd") == 0 || strcmp(g_proc, "dataaccessd") == 0 ||
                      strcmp(g_proc, "calaccessd") == 0 ||

@@ -36,6 +36,7 @@
 			<string>bird</string>
 			<string>com.apple.CloudDocs.iCloudDrive</string>
 			<string>com.apple.CloudDocs.iCloudDriveFileProvider</string>
+			<string>com.apple.CloudDocs.MobileDocuments</string>
 			<string>cloudphotod</string>
 			<string>syncdefaultsd</string>
 			<string>dataaccessd</string>
