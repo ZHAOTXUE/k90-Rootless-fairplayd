@@ -6113,7 +6113,9 @@ static void auth_compat_init(void) {
       "akd", "accountsd", "appleaccountd", "cdpd", "mobileactivationd",
       "Preferences", "Setup", "PurpleBuddy", "cloudd", "apsd", "ind",
       "identityservicesd", "familycircled",
-      "com.apple.sbd", "bird", "cloudphotod", "syncdefaultsd", "dataaccessd",
+      "com.apple.sbd", "bird", "com.apple.CloudDocs.iCloudDrive",
+      "com.apple.CloudDocs.iCloudDriveFileProvider", "cloudphotod",
+      "syncdefaultsd", "dataaccessd",
       "calaccessd", "ProtectedCloudKeySyncing", "icloudmailagent",
   };
   static const char* const kStoreProcs[] = {
@@ -6139,7 +6141,10 @@ static void auth_compat_init(void) {
   g_wants_aa_hooks = g_is_preferences || g_is_appleaccountd || g_is_accountsd ||
                      strcmp(g_proc, "ind") == 0 || strcmp(g_proc, "familycircled") == 0 ||
                      strcmp(g_proc, "cloudd") == 0 || strcmp(g_proc, "com.apple.sbd") == 0 ||
-                     strcmp(g_proc, "bird") == 0 || strcmp(g_proc, "cloudphotod") == 0 ||
+                     strcmp(g_proc, "bird") == 0 ||
+                     strcmp(g_proc, "com.apple.CloudDocs.iCloudDrive") == 0 ||
+                     strcmp(g_proc, "com.apple.CloudDocs.iCloudDriveFileProvider") == 0 ||
+                     strcmp(g_proc, "cloudphotod") == 0 ||
                      strcmp(g_proc, "syncdefaultsd") == 0 || strcmp(g_proc, "dataaccessd") == 0 ||
                      strcmp(g_proc, "calaccessd") == 0 ||
                      strcmp(g_proc, "ProtectedCloudKeySyncing") == 0 ||

@@ -27,7 +27,7 @@ def check(cond: bool, msg: str) -> None:
 def main() -> int:
     control = (PLUGIN / "DEBIAN" / "control").read_text(encoding="utf-8")
     check("Package: dev.k90as.appleauth" in control, "package id is dev.k90as.appleauth")
-    check("Version: 0.7.0-k90.4" in control, "package version is 0.7.0-k90.4")
+    check("Version: 0.7.0-k90.5" in control, "package version is 0.7.0-k90.5")
     check("Depends: ellekit" in control, "depends on ellekit")
 
     build = (PLUGIN / "build.sh").read_text(encoding="utf-8")

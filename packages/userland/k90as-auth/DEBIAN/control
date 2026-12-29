@@ -1,6 +1,6 @@
 Package: dev.k90as.appleauth
 Name: K90 Apple Auth
-Version: 0.7.0-k90.4
+Version: 0.7.0-k90.5
 Architecture: iphoneos-arm64
 Depends: ellekit (>= 1.2)
 Conflicts: dev.idroid.ext.appleauth

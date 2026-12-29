@@ -34,6 +34,8 @@
 			<string>apsd</string>
 			<string>com.apple.sbd</string>
 			<string>bird</string>
+			<string>com.apple.CloudDocs.iCloudDrive</string>
+			<string>com.apple.CloudDocs.iCloudDriveFileProvider</string>
 			<string>cloudphotod</string>
 			<string>syncdefaultsd</string>
 			<string>dataaccessd</string>
