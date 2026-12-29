@@ -132,7 +132,8 @@ K90 的插件加载器硬排除 `installd` 与 `mobileactivationd`，而安装�
   - 「文件」中仍没有 iCloud 云盘；
   - 备忘录没有同步；
   - 本地只有 `FileProvider` 的 iCloudDrive 注册目录，没有创建 CloudDocs 同步容器。
-- 判断：iCloud **账户/设置页通过，云盘和备忘录同步不通过**；APNs 只是一个环节，仍需 Stage 2（PCS/`sbd`/`bird`/`cloudd` 等）。
+- 判断：iCloud **账户/设置页通过，云盘和备忘录同步不通过**；APNs 只是一个环节。后续补入 `com.apple.sbd`、CloudDocs FileProvider 等 Stage 2 目标后，iCloud 云盘可显示、开关正常，但仍无法同步。
+- **2026-12-30 补充**：iCloud 储存空间页面显示 **5.07 GB / 5 GB，已满，Storage Pause**，照片/云盘/备忘录显示关闭；因此本轮不同步的直接原因是测试账号容量已满，不是插件故障。释放空间后再复测；在此之前不能把云盘/备忘录同步判定为 Stage 2 失败。
 
 ### 7.2 APNs（2026-12-30，0.7.0-k90.3）
 
