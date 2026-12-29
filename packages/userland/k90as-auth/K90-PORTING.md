@@ -126,6 +126,16 @@ iAuth `idroid-fairplayd` 不能自行生成 16 字节 FairPlay 凭证：它只�
 4. 接入 FairPlay 凭证生成组件，并验证 `idroid-fairplayd` 自动解密链路。
 5. 再评估 iCloud 同步、APNs、2FA 自充；不要在没有回退与测试账号的情况下并行推进。
 
+### 6.1 Phase B：端侧 APNs 身份签发（0.7.0-k90.3，待构建/真机验证）
+
+- `idroid-nacd` 新增 NX789J 移植的 `apns_mint.inc` / `rw_apns_crypto.h`：
+  - 从 Apple 固定 CDN 恢复包抽取 macOS 27.0.1 (26A434) `apsd`（SHA-256 校验，按需缓存 `apsd_26A434`）；
+  - RSA-1024 密钥 + PKCS#10 CSR + `albert.apple.com`（macOS 设备激活）+ Unicorn FairPlay 签名；
+  - 输出 `apns_identity.p12` 到 rootless 状态目录和 `/private/var/mobile/Library/ApplePushService/`（0600 mobile）。
+- `idroid-nacd` 接口：`GET /v1/apns/status`、`POST /v1/apns/mint[?force=1]`，以及 CLI `--apns-status` / `--mint-apns`。
+- `AuthCompat` 新增 `apsd_identity.inc`：在 `apsd` 加载 p12、`APSIdentityUtilities` 四个开关、`APSKeychainClientIdentityProvider` 两个方法；不写入任何密钥。
+- 约束：`albert.apple.com` 的 FairPlay 门禁可能变化；APNs 仅解决推送，不自动修复 iCloud 同步（iCloud Stage 2 仍需 `sbd`/`bird`/`cloudd` 等）。不要提交 p12、token 或设备标识。
+
 ## 7. 许可与署名
 
 - 本目录整体按 **GPL-3.0** 分发；见 [LICENSE](LICENSE)。上游 `site/`、`repo/`、`docs/` 保留其原有内容。
