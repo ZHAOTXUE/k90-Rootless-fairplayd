@@ -34,6 +34,7 @@ xcrun -sdk iphoneos clang++ \
   -DIDROID_PKG_VERSION="\"$VERSION\"" \
   -I"$DIR/build/deps/include" \
   -I"$DIR/deps/apple-auth/include" \
+  -I"$DIR/deps/mbedtls-3.6.2/include" \
   -I"$DIR/src/fp_enroll" \
   -framework Foundation \
   "$DIR/src/idroid_anisetted.mm" \
