@@ -34,10 +34,21 @@ jobs:
           K90AS_MBEDTLS_DIR=/tmp/mbedtls python3 packages/userland/k90as-auth/tests/test_fp_enroll_host.py
 
   build-plugin:
-    runs-on: macos-latest
+    # macOS 15 image has Xcode 26.x with iOS 26 SDK (default Xcode on that image is 16.4,
+    # so the next step explicitly selects the newest Xcode 26).
+    runs-on: macos-15
     timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
+
+      - name: Select Xcode 26
+        run: |
+          set -eux
+          XCODE_APP="$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -1)"
+          test -n "$XCODE_APP"
+          sudo xcode-select -s "$XCODE_APP"
+          xcodebuild -version
+          xcrun --sdk iphoneos --show-sdk-version
 
       - name: Show Xcode and iOS SDK
         run: |
