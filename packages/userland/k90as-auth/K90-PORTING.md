@@ -23,14 +23,17 @@
 
 | 文件 | 修改 | 原因 |
 |---|---|---|
-| `DEBIAN/control` | 包名改为 `dev.k90as.appleauth`；版本 `0.7.0-k90.0`；名称/描述改为 K90 实验 fork；加入 `Conflicts/Replaces: dev.idroid.ext.appleauth`；保留 weishu 原作者署名 | 与 iAuth 区分；K90 上避免与潜在 iAuth 包冲突；GPL 署名 |
+| `DEBIAN/control` | 包名改为 `dev.k90as.appleauth`；当前版本 `0.7.0-k90.2`；名称/描述改为 K90 实验 fork；加入 `Conflicts/Replaces: dev.idroid.ext.appleauth`；保留 weishu 原作者署名 | 与 iAuth 区分；K90 上避免与潜在 iAuth 包冲突；GPL 署名 |
 | `build.sh` | `IOS_MIN_VER` 默认固定为 `26.0`；deb 输出名改为 `dev.k90as.appleauth_...` | K90 是 iOS 26.6.2；上游自动用 Xcode 27 SDK 生成 min 27.0 的二进制，K90 无法加载 |
 | `build_deps.sh` | `IOS_MIN_VER` 默认固定为 `26.0` | 让静态依赖也以 iOS 26 为最低版本编译 |
 | `pkg/.../AppleAuthImporter.app/Info.plist` | `LSMinimumSystemVersion` 27.0 → 26.0 | K90 系统版本 |
 | `pkg/.../TweakInject/AuthCompat.plist` | 从 `Executables` 移除 `mobileactivationd`、`installd` | K90 的 `libannibale-tweaks` 把这两个进程列为硬排除，普通 Tweak 注入不会生效；保留在 filter 里只会造成误解 |
+| `pkg/.../TweakInject/AuthCompat.plist` | 增加 `Filter.Mode = Any` | K90 的 `annibale_tweak_filter.h` 默认把 Bundles/Executables/Classes 做 AND；iAuth 的 plist 同时列了两类，若不设 Any，`appstored`/`akd` 等（bundle id 不在列表里）不会被加载 |
 | `README.md` | 加 K90 fork 说明 | 避免把上游 iDroid 安装说明直接套到 K90 |
 
-**尚未改动核心逻辑**：`src/auth_compat.mm`、`src/idroid_anisetted.mm`、`src/idroid_nacd.mm`、`src/idroid_fairplayd.mm` 等仍是上游代码。`AuthCompat.mm` 里仍然保留 `installd`/`mobileactivationd` 的条件钩子代码，只是因为 filter 不再注入它们而不会运行；如果 K90 实际流程需要这些钩子，需要另找注入方式，不能简单放开 K90 硬排除列表。
+**核心逻辑改动**：`src/auth_compat.mm` 增加了 K90 风格的自充触发（`fp_maybe_trigger_auto_enroll`），`src/idroid_anisetted.mm` 增加了 `/v1/fairplay/auto_enroll` 与 credential 导入；其他模块仍以 iAuth 上游逻辑为主。`AuthCompat.mm` 里仍保留 `installd`/`mobileactivationd` 的条件钩子代码，但因 filter 不再注入它们而不会运行；如果 K90 实际流程需要这些钩子，需要另找注入方式，不能简单放开 K90 硬排除列表。
+
+**K90 注入链核对**：`annibale_exec_inject.h` 会扫描已启用 tweak 的 `Filter.Executables` 和解析后的 `Bundles`，把非 denylist 目标加入 `kern.exec_inject` 的 `/annibale/lib/libannibale-tweaks.dylib <targets>` 子句（4094 B 预算）。因此 `appstored`、`akd` 等系统进程能否加载 AuthCompat 取决于本 plist 的 Executables/Bundles 是否列全；`installd`/`mobileactivationd` 仍会被 K90 硬排除。用户必须先在 K90 控制里打开 Rootless、ElleKit 与「插件注入」，再由 `annibale-settingsd` 同步目标；安装/开关后通常需要注销或重启使目标进程重新拉起。
 
 ## 3. 构建（需要 macOS + Xcode）
 
@@ -52,7 +55,7 @@ K90 使用 **Rootless** 时选 `iphoneos-arm64` 包。**首轮 CI 构建已成�
 - zip SHA-256 `2BFB2865…D1DE3`，Rootless `.deb` `C1867888…85A8`，RootHide `.deb` `B437B989…EE9D`；
 - Rootless 包 `dev.k90as.appleauth_0.7.0-k90.0_iphoneos-arm64.deb`，`AuthCompat.plist` 6 bundles/24 executables，无 `installd`/`mobileactivationd`；
 - `idroid-anisetted` 含 `/v1/fairplay/auto_enroll`，`AuthCompat.dylib` 含 `fp_maybe_trigger_auto_enroll`；`AuthCompat`/导入器 arm64e，daemon 按设计混合 arm64/arm64e。
-- 该 K90.0 包的 Description 仍写“self-enrollment is not yet included”，已过期；源码已更新到 `0.7.0-k90.1`（修正描述、导入器显示名/包 ID）。**尚未安装到 K90**。
+- 该 K90.0 包的 Description 仍写“self-enrollment is not yet included”，已过期；源码已更新到 `0.7.0-k90.2`（修正描述、导入器显示名/包 ID，并加 `Filter.Mode=Any`）。**尚未安装到 K90**。
 - 第二轮构建 [run 52445197582](https://github.com/ZHAOTXUE/k90-Rootless-fairplayd/actions/runs/52445197582)（`macos-26`、Xcode 26.6、iOS SDK 26.5，提交 `973b765`）成功，并把 K90.0 `.deb` 发布到 `ci-artifacts` 分支（Rootless `c6b2afd9…3795`，RootHide `0f21b91a…c574`）；`ci-artifacts/SHA256SUMS` 与下载文件一致。
 
 仓库根目录的工作流 [`.github/workflows/build-k90-plugin.yml`](../../../.github/workflows/build-k90-plugin.yml) 会在公开仓库的 macOS runner 上构建；失败时把 `build.log` 推到 `ci-logs` 分支。K90 官方文档明确 iAuth 不在 K90 支持范围内，因此 CI 构建成功不代表功能可用。

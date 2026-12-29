@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "project": "k90-apple-services",
-  "generated_at": "2026-12-29T12:15:00+08:00",
+  "generated_at": "2026-12-29T12:20:00+08:00",
   "phase": "phase1-pure-plugin-built",
   "status": "built-not-tested",
   "route": "pure-plugin (primary); kernel boot image (optional fallback)",
@@ -21,7 +21,7 @@
       "dev.k90as.appleauth_0.7.0-k90.0_iphoneos-arm64.deb": "C18678889C4C1A32426623616F219F10376F415BC6BE04EB838274486D0B85A8",
       "dev.k90as.appleauth_0.7.0-k90.0_iphoneos-arm64e.deb": "B437B9896009C53B75C2602D695B21A71986AFA23C5790755EC24B48C599EE9D"
     },
-    "downloaded_artifact_note": "Run 52437284507 (c8da303) built the K90.0 package before the control description and k90.1 version/UI metadata update; package inspected locally, not installed.",
+    "downloaded_artifact_note": "Run 52437284507 (c8da303) built the K90.0 package before the control description, importer metadata and Filter.Mode=Any changes; package inspected locally, not installed.",
     "artifact_mirror": {
       "branch": "ci-artifacts",
       "workflow_run": "52445197582",
@@ -53,10 +53,11 @@
     "upstream_version": "v0.7.0",
     "upstream_main_commit": "9e2a1e3f65109132607d7872d89264aed7c1cbf9",
     "local_package": "dev.k90as.appleauth",
-    "local_version": "0.7.0-k90.1",
+    "local_version": "0.7.0-k90.2",
     "license": "GPL-3.0",
     "built": true,
     "built_artifact_version": "0.7.0-k90.0",
+    "pending_build_version": "0.7.0-k90.2",
     "tested_on_k90": false
   },
   "k90": {
@@ -140,6 +141,7 @@
     "fp_enroll_endpoint_in_source": true,
     "fp_enroll_authcompat_trigger_in_source": true,
     "fp_enroll_daemon_integrated": true,
+    "k90_filter_mode_any_added": true,
     "k90_plugin_built": true,
     "k90_plugin_installed": false,
     "k90_community_plugin_verified": false,
@@ -166,6 +168,8 @@
     "iauth cannot generate the 16-byte FairPlay credential; NX789J fp_enroll core, anisetted auto_enroll endpoint and AuthCompat trigger are compiled in the K90.0 artifact, but not live-tested",
     "installd is not injected on K90; idroid-fairplayd's decrypted-IPA verification/install path still needs a K90-safe post-install decrypt/re-sign alternative",
     "K90 daemons require Rootless, ElleKit, tweak injection and the annibale_jb_daemons allowlist to be enabled by the user",
+    "K90's dynamic kern.exec_inject scan must add appstored/akd/etc. targets from the Filter; after enabling tweaks or installing the package, restart those processes/respring or reboot before testing",
+    "Filter.Mode=Any was added in source (k90.2) because K90's loader defaults to AND across Bundles/Executables; K90.0 artifact does not contain this fix",
     "GPL-3.0 plugin, Apple CDN assets, Apple ID 5-device limit, account risk and ToS/DRM review pending",
     "kernel FairPlay/App Store parity remains an optional fallback, not required for the primary pure-plugin route"
   ],

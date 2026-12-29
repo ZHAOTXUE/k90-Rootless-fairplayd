@@ -42,10 +42,11 @@ out/dev.k90as.appleauth_0.7.0-k90.0_iphoneos-arm64e.deb   # RootHide（备用）
 - `build-plugin`：成功（编译、打包、上传 `k90as-auth-debs`，artifact 大小 4,979,330 字节）。
 - 构建产物已下载并本地拆包核对（不是 CI 侧哈希比对）：zip SHA-256 `2BFB2865D69F88C092A23BCFC40215C1CC7381699071EEDB7196F8DC192D1DE3`；Rootless `.deb` SHA-256 `C18678889C4C1A32426623616F219F10376F415BC6BE04EB838274486D0B85A8`，RootHide `.deb` SHA-256 `B437B9896009C53B75C2602D695B21A71986AFA23C5790755EC24B48C599EE9D`。
 - 拆包结果：Rootless 包 `Package: dev.k90as.appleauth`、`Version: 0.7.0-k90.0`、`Architecture: iphoneos-arm64`；`AuthCompat.plist` 为 6 个 bundle、24 个 executable，无 `installd`/`mobileactivationd`；`idroid-anisetted` 含 `/v1/fairplay/auto_enroll`，`AuthCompat.dylib` 含 `fp_maybe_trigger_auto_enroll`；`AuthCompat.dylib` 与导入器为 arm64e，三个 daemon 按设计混合 arm64/arm64e。
-- 该 K90.0 包的 `Description` 仍写“FairPlay self-enrollment is not yet included”，已过期；源码已更新为 `0.7.0-k90.1`（修正描述、导入器显示名/包 ID），待新构建。
+- 该 K90.0 包的 `Description` 仍写“FairPlay self-enrollment is not yet included”，已过期；源码已更新为 `0.7.0-k90.2`（修正描述、导入器显示名/包 ID，并加 `Filter.Mode=Any`），待新构建。
 - **尚未安装到 K90**；不构成功能可用证明。
 - 成功构建后，工作流还会把 `.deb`、`build.log`、`BUILD-INFO.txt` 和 `SHA256SUMS` 推到 `ci-artifacts` 分支（无需 GitHub 登录即可用 git 获取）：`git fetch origin ci-artifacts`。失败时则把 `build.log` 推到 `ci-logs` 分支。
-- 第二轮构建 [run 52445197582](https://github.com/ZHAOTXUE/k90-Rootless-fairplayd/actions/runs/52445197582)（提交 `973b765`）在 `macos-26` 上成功：Xcode 26.6 (17F113)、iOS SDK 26.5。其 K90.0 `.deb` 已发布到 `ci-artifacts`，`SHA256SUMS` 与下载文件一致：Rootless `c6b2afd9…3795`，RootHide `0f21b91a…c574`。**K90.1 元数据更新后的构建尚未发生**。
+- 第二轮构建 [run 52445197582](https://github.com/ZHAOTXUE/k90-Rootless-fairplayd/actions/runs/52445197582)（提交 `973b765`）在 `macos-26` 上成功：Xcode 26.6 (17F113)、iOS SDK 26.5。其 K90.0 `.deb` 已发布到 `ci-artifacts`，`SHA256SUMS` 与下载文件一致：Rootless `c6b2afd9…3795`，RootHide `0f21b91a…c574`。
+- **K90.1/K90.2 构建尚未发生**：K90.1 改了包描述/导入器名称，K90.2 给 `AuthCompat.plist` 加了 `Filter.Mode=Any`（K90 loader 默认 AND，不加会导致 `appstored` 等不加载）。待新构建成功后更新本节和兼容矩阵。
 
 ## 4. 首次构建常见失败
 

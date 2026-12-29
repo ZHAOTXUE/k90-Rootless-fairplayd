@@ -4,6 +4,10 @@
 <dict>
 	<key>Filter</key>
 	<dict>
+		<!-- K90 libannibale-tweaks defaults to AND across Bundles/Executables/Classes;
+		     use Mode=Any so a process matching either a bundle id or an executable name loads. -->
+		<key>Mode</key>
+		<string>Any</string>
 		<key>Bundles</key>
 		<array>
 			<string>com.apple.Preferences</string>

@@ -15,6 +15,10 @@ class TweakFilterTests(unittest.TestCase):
         """Every non-denied process that has hooks must be allowed by the filter."""
         plist = ROOT / "pkg/var/jb/usr/lib/TweakInject/AuthCompat.plist"
         rules = plistlib.loads(plist.read_bytes())["Filter"]
+        # libannibale-tweaks defaults to AND across target categories.  With both
+        # Bundles and Executables present, appstored/akd/etc. would never load unless
+        # the process matched both; Mode=Any makes either category sufficient.
+        self.assertEqual(rules.get("Mode"), "Any", "K90 filter must use Mode=Any")
         allowed = set(rules["Executables"])
         if "com.apple.purplebuddy" in rules["Bundles"]:
             allowed.add("Setup")  # the bundle's executable
