@@ -1,0 +1,6 @@
+id=k90-switch-ios
+name=K90 一键切 iOS
+version=1.0.0
+versionCode=100
+author=K90 Apple Services
+description=在安卓槽（b）用 KernelSU 模块动作按钮切换到 xnuloader/iOS 槽（a）并重启。仅适用于当前 K90 布局 a=xnuloader、b=Android。
