@@ -136,6 +136,13 @@ iAuth `idroid-fairplayd` 不能自行生成 16 字节 FairPlay 凭证：它只�
 - `AuthCompat` 新增 `apsd_identity.inc`：在 `apsd` 加载 p12、`APSIdentityUtilities` 四个开关、`APSKeychainClientIdentityProvider` 两个方法；不写入任何密钥。
 - 约束：`albert.apple.com` 的 FairPlay 门禁可能变化；APNs 仅解决推送，不自动修复 iCloud 同步（iCloud Stage 2 仍需 `sbd`/`bird`/`cloudd` 等）。不要提交 p12、token 或设备标识。
 
+### 6.2 iCloud Stage 2（0.7.0-k90.4/k90.5，进行中）
+
+- `AuthCompat` 扩展 `com.apple.sbd`、`bird`、`cloudphotod`、`syncdefaultsd`、`dataaccessd`、`calaccessd`、`ProtectedCloudKeySyncing`、`icloudmailagent`、`com.apple.CloudDocs.iCloudDrive` 等目标；
+- `function_hooks.mm` 为这些进程启用 `akpu -> cku` Keychain 兼容；`cloudd` 等加入 iCloud 身份对齐；
+- 停止在 `accountsd` 中跳过 `BRAccountNotificationPlugin`，让 `bird`/FileProvider 能收到账户变更（K90 原生 APFS 支持 ACL）；
+- 实测仍需继续验证 Notes/CloudKit（PCS）与 iCloud Drive（FileProvider/bird）；必要时再移植 NX789J 的 `cloudd` C2/Persona 钩子。
+
 ## 7. 许可与署名
 
 - 本目录整体按 **GPL-3.0** 分发；见 [LICENSE](LICENSE)。上游 `site/`、`repo/`、`docs/` 保留其原有内容。
