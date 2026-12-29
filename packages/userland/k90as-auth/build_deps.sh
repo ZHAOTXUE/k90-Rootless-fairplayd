@@ -64,10 +64,12 @@ if [ ! -f "$BUILD/lib/libmbedcrypto.a" ] || [ ! -f "$BUILD/lib/libmbedx509.a" ];
     fi
   done
   if [ -s "$LIST" ]; then
-    xargs -P "$JOBS" -I{} sh -c '
-      src="${1%|*}"; obj="${1#*|}"
-      '"$CC"' '"$CFLAGS"' -c "$src" -o "$obj"
-    ' _ {} < "$LIST"
+    # K90 CI: sequential loop is slower than the upstream xargs -P form but avoids
+    # BSD xargs' "command line cannot be assembled, too long" failure on hosted runners.
+    while IFS='|' read -r src obj; do
+      [ -n "$src" ] || continue
+      "$CC" $CFLAGS -c "$src" -o "$obj"
+    done < "$LIST"
   fi
 
   rm -f "$BUILD/lib/libmbedcrypto.a" "$BUILD/lib/libmbedx509.a"
@@ -115,10 +117,10 @@ if [ ! -f "$BUILD/lib/libapple_auth.a" ]; then
     fi
   done
   if [ -s "$ALIST" ]; then
-    xargs -P "$JOBS" -I{} sh -c '
-      src="${1%|*}"; obj="${1#*|}"
-      '"$CXX"' '"$CXXFLAGS"' -c "$src" -o "$obj"
-    ' _ {} < "$ALIST"
+    while IFS='|' read -r src obj; do
+      [ -n "$src" ] || continue
+      "$CXX" $CXXFLAGS -c "$src" -o "$obj"
+    done < "$ALIST"
   fi
 
   rm -f "$BUILD/lib/libapple_auth.a"
@@ -342,10 +344,10 @@ if [ ! -f "$BUILD/lib/libipa_nac_ios.a" ]; then
     fi
   done
   if [ -s "$ILIST" ]; then
-    xargs -P "$JOBS" -I{} sh -c '
-      src="${1%|*}"; obj="${1#*|}"
-      '"$CXX"' '"$IPA_CXXFLAGS"' -c "$src" -o "$obj"
-    ' _ {} < "$ILIST"
+    while IFS='|' read -r src obj; do
+      [ -n "$src" ] || continue
+      "$CXX" $IPA_CXXFLAGS -c "$src" -o "$obj"
+    done < "$ILIST"
   fi
 
   rm -f "$BUILD/lib/libipa_nac_ios.a"
@@ -375,10 +377,10 @@ if [ ! -f "$BUILD/lib/libipa_fairplay_ios.a" ]; then
     fi
   done
   if [ -s "$FPLIST" ]; then
-    xargs -P "$JOBS" -I{} sh -c '
-      src="${1%|*}"; obj="${1#*|}"
-      '"$CXX"' '"$IPA_FP_CXXFLAGS"' -c "$src" -o "$obj"
-    ' _ {} < "$FPLIST"
+    while IFS='|' read -r src obj; do
+      [ -n "$src" ] || continue
+      "$CXX" $IPA_FP_CXXFLAGS -c "$src" -o "$obj"
+    done < "$FPLIST"
   fi
 
   rm -f "$BUILD/lib/libipa_fairplay_ios.a"
