@@ -4,6 +4,8 @@
 [`docs/icloud_apns_guide.md`](https://github.com/GIT-LINCC/nx789j-hakios-ios26/blob/main/docs/icloud_apns_guide.md)
 （本地快照：`phase0/src/nx789j/docs/icloud_apns_guide.md`）。
 
+> **实施状态（2026-12-30）**：阶段 B 已实现并真机通过（包 `0.7.0-k90.3`）：`idroid-nacd` 机内签发 `Apple iPhone Device CA` 身份，`apsd` 加载 P12 与 6 个身份钩子，Bark 实测收到推送。iCloud 云盘/备忘录同步仍是独立缺口，见验证记录。
+
 ## 结论
 
 **APNs 的设备端运行可以走纯插件路线，不需要改 boot/内核；但“插上就能用”不成立。**

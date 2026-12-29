@@ -2,7 +2,7 @@
 
 测试机：REDMI K90 `annibale`，HackiOS v0.3.11，iOS 26.6.2（`23G90`），Rootless（`/var/jb`）。  
 测试账户：**专用测试 Apple ID**。本记录不包含账号、密码、验证码、DSID、UDID、序列号、MAC、IMEI 或 tokens。  
-测试包：本地 `dev.k90as.appleauth_0.7.0-k90.0+mode1`（带 `Filter.Mode=Any` 的 Rootless 测试包）。
+测试包：初始为本地 `dev.k90as.appleauth_0.7.0-k90.0+mode1`；APNs 阶段为 `0.7.0-k90.3`。
 
 ## 1. 结论
 
@@ -11,11 +11,12 @@
 - Apple 账户登录、设置页显示账号；
 - App Store 浏览、免费 App 购买授权；
 - FairPlay 自注册（生成 16 字节凭证）、FairPlay 解密、安装；
-- 第三方 App 启动：**微信、抖音、豆包** 均可正常打开。
+- 第三方 App 启动：**微信、抖音、豆包** 均可正常打开；
+- **独立 APNs 推送**：机内签发 `Apple iPhone Device CA` 身份，`apsd` 加载 P12 与 6 个身份钩子，Bark 实测收到通知。
 
 **仍未通过：**
 
-- iCloud 账户页可显示，但 iCloud 云盘/备忘录不同步；APNs 无 token、尚未实现；
+- iCloud 账户页可显示，但 iCloud 云盘/备忘录在 APNs 之前不同步；APNs 后的复测待做，预计还需要 Stage 2（PCS/`sbd`/`bird`/`cloudd`）；
 - `installd` / `mobileactivationd` 被 K90 硬排除，当前靠用户授权的**运行时** `kern.exec_inject` 直接注入 `AuthCompat` 才能完成安装；该注入不持久，重启或刷新 K90 控制会被删除；
 - Apple 自家 `AppleSupport` 安装后启动崩溃（Swift `_assertionFailure`，同时系统报 executable text 异常；收据生成日志有 `MZFairplay.frtoolFailure_message`）；
 - 2FA 自助流程尚未验证；
@@ -112,21 +113,42 @@ K90 的插件加载器硬排除 `installd` 与 `mobileactivationd`，而安装�
 - 只用测试 Apple ID；不要在主账号上重复尝试，避免 5 台设备授权上限和账号风控。
 - 不提交账号、验证码、token、DSID、UDID、序列号或完整网络日志。
 
-## 7. iCloud / APNs 测试（2026-12-29 补测）
+## 7. iCloud / APNs 测试
+
+### 7.1 iCloud（2026-12-29）
 
 - iCloud 账户页面可正常加载，账号信息正常显示；
 - 已打开「iCloud 云盘」和「使用 iCloud 的 App → 备忘录」，等待后：
   - 「文件」中仍没有 iCloud 云盘；
   - 备忘录没有同步；
-  - 本地只有 `FileProvider` 的 iCloudDrive 注册目录，没有创建 CloudDocs 同步容器；
-- APNs：没有有效 `publicAPSToken`；iAuth 0.7.0 不提供 APNs 身份/证书；K90 的 APNs 设计尚未接入；
-- `apsd` 已加载 AuthCompat，但缺少 token，CloudKit/Notes/Drive 推送与同步不可用。
+  - 本地只有 `FileProvider` 的 iCloudDrive 注册目录，没有创建 CloudDocs 同步容器。
+- 判断：iCloud **账户/设置页通过，云盘和备忘录同步不通过**；APNs 只是一个环节，仍需 Stage 2（PCS/`sbd`/`bird`/`cloudd` 等）。
 
-判断：iCloud **账户/设置页通过，云盘和备忘录同步不通过**；APNs 不是“还没测”，而是当前包没有实现，需单独做 APNs 方案后再测。
+### 7.2 APNs（2026-12-30，0.7.0-k90.3）
+
+实现：
+
+- `idroid-nacd` 增加 `apns_mint.inc` + `rw_apns_crypto.h`：从 macOS 27.0.1 (26A434) 恢复包的 APFS 卷读取独立 `apsd` 文件（不是 dyld cache 镜像），在 Unicorn 中运行其 FairPlay 签名函数，向 `albert.apple.com` 申请设备证书，打包为 `apns_identity.p12`；CSR/PKCS#12 格式沿用 NX789J 的实现。
+- `AuthCompat` 增加 `apsd_identity.inc`：在 `apsd` 内加载 P12，关闭 BAA/MultiProvider，改走 `APSKeychainClientIdentityProvider` 的软件身份；`apsd` 的 `akpu -> cku` Keychain 兼容已由现有 `function_hooks.mm` 覆盖。
+- 接口：`GET /v1/apns/status`、`POST /v1/apns/mint[?force=1]`；CLI `--apns-status` / `--mint-apns`。
+
+实测结果：
+
+- `POST /v1/apns/mint` 返回 HTTP 200：`p12_bytes=1804`、`issuer="Apple iPhone Device CA"`、`days_remaining=365`、`apsd_restarted=1`、耗时约 15 s；
+- `apsd` 重启日志：`APNs loaded apns_identity.p12 from primary (1804 bytes); serving software identity`、`installed 6 apsd identity hook(s)`；
+- P12 位于 rootless 状态目录与 `/private/var/mobile/Library/ApplePushService/`，权限 0600，属主 mobile；
+- **Bark 实测收到真实通知**（`https://api.day.app/<key>/...`），确认 APNs token、Courier 连接与系统推送链路均生效；
+- 首次尝试时 `apsd` 提取报 `apsd is absent from the dyld cache`，修复为从恢复包 APFS 卷直接读取独立文件后成功。
+
+限制：
+
+- 签发目前是手动 CLI/HTTP，尚未做 30 天自动续签；
+- `apsd` 的身份钩子仍是运行时注入：重启后需要先打开 K90 控制同步目标，再重启 `apsd`；P12 本身持久化。
 
 ## 8. 后续
 
 1. 研究把安装钩子的运行时注入做成**可重复、尽量自动**的启动流程，或向 K90 主线提交“安装阶段目标允许”改动；
 2. 排查第一方 App 的收据/StoreKit（`MZFairplay.frtoolFailure_message`）缺口；
-3. 设计并接入 APNs 身份/证书，再验证 iCloud 云盘、备忘录和推送；
-4. 验证 2FA 自助与 ADP（当前不需要开 ADP）。
+3. 在 APNs 已通的基础上，按 NX789J Stage 2 补 iCloud 同步（`sbd`/PCS、`bird`、`cloudphotod`、`cloudd` Persona/C2 等）；
+4. 给 APNs 身份增加自动续签（到期前 30 天）与开机后的 `apsd` 钩子加载；
+5. 验证 2FA 自助与 ADP（当前不需要开 ADP）。
