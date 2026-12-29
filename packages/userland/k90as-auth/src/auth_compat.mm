@@ -1165,26 +1165,18 @@ static BOOL hook_acd_can_remove(id self, SEL _cmd, id account, id store, NSError
   return ok;
 }
 
-// On iDroid, bird passes persona validation (#4767) but still aborts creating its FPFS
-// domain because ikernel does not yet persist file ACLs (libfssync cannotSetACL / EPERM).
-// Skip BRAccountNotificationPlugin in accountsd so BRXPCSyncProxy cannot stall sign-in/sign-out.
+// K90 has native APFS/ACL support, so keep bird's account notifications alive
+// (unlike iDroid, where FPFS ACLs are unsupported and this used to be skipped).
 static BOOL (*orig_br_will_change)(id, SEL, id, int, id, id) = nullptr;
-static BOOL hook_br_will_change(id, SEL, id, int changeType, id, id) {
-  static std::atomic<uint32_t> s_cnt{0};
-  uint32_t n = s_cnt.fetch_add(1, std::memory_order_relaxed) + 1;
-  if (n <= 3 || (n % 100) == 0) {
-    logf("BRAccountNotificationPlugin skip willChange #%u type=%d (bird FPFS ACL unsupported)", n, changeType);
-  }
-  return NO;
+static BOOL hook_br_will_change(id self, SEL _cmd, id account, int changeType, id store, id oldAccount) {
+  BOOL (*fn)(id, SEL, id, int, id, id) = orig_br_will_change;
+  return fn ? fn(self, _cmd, account, changeType, store, oldAccount) : NO;
 }
 
 static void (*orig_br_did_change)(id, SEL, id, int, id, id) = nullptr;
-static void hook_br_did_change(id, SEL, id, int changeType, id, id) {
-  static std::atomic<uint32_t> s_cnt{0};
-  uint32_t n = s_cnt.fetch_add(1, std::memory_order_relaxed) + 1;
-  if (n <= 3 || (n % 100) == 0) {
-    logf("BRAccountNotificationPlugin skip didChange #%u type=%d (bird FPFS ACL unsupported)", n, changeType);
-  }
+static void hook_br_did_change(id self, SEL _cmd, id account, int changeType, id store, id oldAccount) {
+  void (*fn)(id, SEL, id, int, id, id) = orig_br_did_change;
+  if (fn) fn(self, _cmd, account, changeType, store, oldAccount);
 }
 
 static pthread_mutex_t g_aa_renew_mu = PTHREAD_MUTEX_INITIALIZER;
@@ -6121,6 +6113,8 @@ static void auth_compat_init(void) {
       "akd", "accountsd", "appleaccountd", "cdpd", "mobileactivationd",
       "Preferences", "Setup", "PurpleBuddy", "cloudd", "apsd", "ind",
       "identityservicesd", "familycircled",
+      "com.apple.sbd", "bird", "cloudphotod", "syncdefaultsd", "dataaccessd",
+      "calaccessd", "ProtectedCloudKeySyncing", "icloudmailagent",
   };
   static const char* const kStoreProcs[] = {
       "AppStore", "appstored", "amsaccountsd", "itunesstored", "amsengagementd",
@@ -6143,7 +6137,13 @@ static void auth_compat_init(void) {
 
   g_wants_baa_hooks = g_is_akd || g_is_preferences || g_is_appleaccountd || g_is_accountsd || g_is_appstore;
   g_wants_aa_hooks = g_is_preferences || g_is_appleaccountd || g_is_accountsd ||
-                     strcmp(g_proc, "ind") == 0 || strcmp(g_proc, "familycircled") == 0;
+                     strcmp(g_proc, "ind") == 0 || strcmp(g_proc, "familycircled") == 0 ||
+                     strcmp(g_proc, "cloudd") == 0 || strcmp(g_proc, "com.apple.sbd") == 0 ||
+                     strcmp(g_proc, "bird") == 0 || strcmp(g_proc, "cloudphotod") == 0 ||
+                     strcmp(g_proc, "syncdefaultsd") == 0 || strcmp(g_proc, "dataaccessd") == 0 ||
+                     strcmp(g_proc, "calaccessd") == 0 ||
+                     strcmp(g_proc, "ProtectedCloudKeySyncing") == 0 ||
+                     strcmp(g_proc, "icloudmailagent") == 0;
   g_wants_icloud_align = g_wants_aa_hooks;
   g_wants_aa_token_align = g_is_preferences || g_is_appleaccountd || g_is_accountsd;
 

@@ -159,6 +159,8 @@ static bool in_list(const char *name, const char *const *list, size_t count) {
 int install_function_hooks(const char *process) {
   static const char *const kKeychainProcs[] = {
       "akd", "accountsd", "appleaccountd", "cdpd", "cloudd", "apsd",
+      "com.apple.sbd", "bird", "cloudphotod", "syncdefaultsd", "dataaccessd",
+      "calaccessd", "ProtectedCloudKeySyncing", "icloudmailagent",
       "ind", "identityservicesd", "familycircled", "Preferences",
       "AppStore", "appstored", "amsaccountsd", "itunesstored", "amsengagementd",
       "storekitd", "jetpackassetd", "MobileStore", "Setup", "PurpleBuddy",

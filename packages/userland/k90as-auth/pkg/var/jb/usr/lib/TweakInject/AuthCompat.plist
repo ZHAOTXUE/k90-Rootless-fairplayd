@@ -32,6 +32,14 @@
 			<string>cdpd</string>
 			<string>cloudd</string>
 			<string>apsd</string>
+			<string>com.apple.sbd</string>
+			<string>bird</string>
+			<string>cloudphotod</string>
+			<string>syncdefaultsd</string>
+			<string>dataaccessd</string>
+			<string>calaccessd</string>
+			<string>ProtectedCloudKeySyncing</string>
+			<string>icloudmailagent</string>
 			<string>ind</string>
 			<string>identityservicesd</string>
 			<string>familycircled</string>
