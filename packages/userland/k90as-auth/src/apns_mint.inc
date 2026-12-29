@@ -256,8 +256,11 @@ static bool apns_load_or_fetch_apsd(const std::string& state_dir, Bytes& buf,
   logf("APNS   extracting macOS 27.0.1 (26A434) apsd via HTTP Range...");
   try {
     auto restore = assets::detail::PinnedRestore::open();
-    auto system_os = assets::detail::SystemOsCache::open(restore);
-    Bytes exported = assets::detail::export_image(system_os, kApsdImagePath);
+    // apsd is a standalone file on the restore APFS volume, not a dyld-cache
+    // image (unlike AppleAccount). Read it directly from the authenticated AEA.
+    auto aea = assets::detail::AeaReader::open(restore.remote, restore.file_system);
+    auto vol = assets::detail::ApfsVolume::open(aea);
+    Bytes exported = vol.read_file(kApsdImagePath);
     if (!verify_sha256(exported.data(), exported.size(), kApsdSha256, sha_hex)) {
       if (err_out) *err_out = std::string("apsd SHA-256 mismatch: ") + sha_hex;
       logf("ERROR  %s", err_out ? err_out->c_str() : "apsd SHA-256 mismatch");

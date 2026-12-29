@@ -18,7 +18,9 @@
 #import <Foundation/Foundation.h>
 #import <Security/Security.h>
 
+#include "assets/apfs.h"
 #include "assets/dyld_export.h"
+#include "assets/sap_aea.h"
 #include "assets/sap_archive.h"
 #include "assets/sap_remote.h"
 #include "assets/sap_system_os.h"
