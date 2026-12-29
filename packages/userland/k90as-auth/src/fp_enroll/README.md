@@ -12,10 +12,7 @@ for on-device **16-byte iPhone credential** generation. It is copied from
   `constant_time`); no Apple binaries.
 - API: `derive_machine_authorize()`, `import_keybag()`, `extract_sidb_keys()`,
   `unwrap_keybag_to_keys()`.
-- Status: **host-tested locally on 2026-12-29**, not yet linked into a daemon or
-  compiled for arm64. The HTTP flow (Anisette/Store headers + Apple
-  `commerce/machine/authorize`) still has to be integrated; see
-  [K90-FP-ENROLL.md](../../K90-FP-ENROLL.md).
+- Status: **host-tested locally on 2026-12-29** and added to the `idroid-anisetted` compile/link line, but the HTTP auto-enroll endpoint, `AuthCompat` trigger and live Apple authorization are not implemented/verified. See [K90-FP-ENROLL.md](../../K90-FP-ENROLL.md).
 
 Host test:
 

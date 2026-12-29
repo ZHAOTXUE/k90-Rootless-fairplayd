@@ -1,6 +1,6 @@
 # K90 端侧 FairPlay 凭证生成：现状与接入设计
 
-> 状态：**核心算法已移植并通过宿主测试；HTTP 自动授权与 daemon 接入尚未实现。** 本文是下一步实现清单，不是已工作功能。
+> 状态：**核心算法已移植、通过宿主测试并加入 `idroid-anisetted` 构建；HTTP 自动授权端点、AuthCompat 触发与真机验证尚未实现。** 本文是下一步实现清单，不是已工作功能。
 
 ## 1. 为什么需要这一步
 
@@ -52,7 +52,7 @@ NX789J 的 `userland/redwood_anisetted.mm` 已有完整自动授权函数 `FairP
 
 ### 4.3 构建接线
 
-- 把 `src/fp_enroll/redwood_fp_enroll.cpp` 加入 `idroid-anisetted` 的编译单元（它已经链接 MbedTLS）；把 `src/fp_enroll` 加入 include path。
+- `src/fp_enroll/redwood_fp_enroll.cpp` 已加入 `idroid-anisetted` 的编译/链接行（`build.sh`），它已经链接 MbedTLS；`src/fp_enroll` 已加入 include path。**目前只是编入二进制，尚未有路由调用它。**
 - 不需要把 FairPlay 核心放进 `idroid-fairplayd`；它只作为 anisetted 的生成器。
 - 编译后先跑 `tests/test_fp_enroll_host.py`，再做 K90 真机验证。
 - 若 `idroid-anisetted` 的 `AuthState` 无法提供所需字段，可把自动授权拆成独立 `k90-fpenroll` daemon，经回环 HTTP 从 anisetted 获取 GSA/AMD 头；不要复制整套 iAuth 状态。

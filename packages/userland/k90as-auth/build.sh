@@ -34,8 +34,10 @@ xcrun -sdk iphoneos clang++ \
   -DIDROID_PKG_VERSION="\"$VERSION\"" \
   -I"$DIR/build/deps/include" \
   -I"$DIR/deps/apple-auth/include" \
+  -I"$DIR/src/fp_enroll" \
   -framework Foundation \
   "$DIR/src/idroid_anisetted.mm" \
+  "$DIR/src/fp_enroll/redwood_fp_enroll.cpp" \
   "$DIR/build/deps/lib/libapple_auth.a" \
   "$DIR/build/deps/lib/libmbedx509.a" \
   "$DIR/build/deps/lib/libmbedcrypto.a" \

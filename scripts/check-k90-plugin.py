@@ -33,6 +33,8 @@ def main() -> int:
     build = (PLUGIN / "build.sh").read_text(encoding="utf-8")
     check('IOS_MIN_VER="26.0"' in build, "build.sh defaults to iOS 26.0")
     check("dev.k90as.appleauth_${VERSION}" in build, "build.sh emits K90 package name")
+    check("redwood_fp_enroll.cpp" in build, "build.sh links the FairPlay enrollment core")
+    check("src/fp_enroll" in build, "build.sh includes the FairPlay enrollment headers")
 
     info = plistlib.loads(
         (PLUGIN / "pkg/var/jb/Applications/AppleAuthImporter.app/Info.plist").read_bytes()
