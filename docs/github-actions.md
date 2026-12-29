@@ -1,0 +1,44 @@
+# GitHub Actions 构建（无本地 Mac）
+
+当前仓库没有配置 GitHub remote；工作流已准备好，推到公开仓库后自动运行。
+
+## 1. 创建并推送
+
+在 GitHub 创建一个**空的公开仓库**（不要初始化 README / .gitignore / license），然后：
+
+```powershell
+cd D:\hackios-k90\k90-apple-services
+git remote add origin https://github.com/<用户名>/<仓库名>.git
+git push -u origin main
+```
+
+如果本地已有 `origin`，先 `git remote set-url origin <URL>`；如果远端已有提交，先 `git pull --rebase origin main` 再推。公开仓库的标准 macOS runner 免费；私有仓库的 macOS 分钟数计费。
+
+## 2. 工作流
+
+`.github/workflows/build-k90-plugin.yml` 有两个并行 job：
+
+| job | runner | 内容 |
+|---|---|---|
+| `host-tests` | `ubuntu-latest` | 运行 `scripts/check-k90-plugin.py`、iAuth 的 jbroot/filter 测试、FairPlay 自充核心 7 组宿主测试（MbedTLS 3.6.2） |
+| `build-plugin` | `macos-latest` | 打印 Xcode/iOS SDK，执行 `packages/userland/k90as-auth/build.sh`，上传 `.deb` artifact |
+
+触发方式：push 到 `main`（命中 `packages/userland/k90as-auth/**` 或工作流文件），或在 Actions 页面选择 `Build K90 Apple Auth plugin (experimental)` → **Run workflow**。
+
+## 3. 预期产物
+
+```text
+out/dev.k90as.appleauth_0.7.0-k90.0_iphoneos-arm64.deb    # Rootless，K90 用这个
+out/dev.k90as.appleauth_0.7.0-k90.0_iphoneos-arm64e.deb   # RootHide（备用）
+```
+
+**这些是未验证的实验产物**：没有在 K90 上安装或测试；不要直接当可用的 Apple 服务插件。
+
+## 4. 首次构建常见失败
+
+- runner 的 `macos-latest` 没有 iOS 26 SDK：看 `Show Xcode and iOS SDK` 步骤的 `xcrun --sdk iphoneos --show-sdk-version`；
+- iAuth 0.7.0 原本面向 iOS 27.2.1，iOS 26 SDK 编译可能遇到私有/新 API；
+- `fetch_deps.sh` 拉取依赖或 `cmake`/Unicorn 编译失败；
+- K90 适配改动（iOS 26.0、包名、filter）导致的编译或打包问题。
+
+失败时把 run URL 或失败步骤日志发来，按日志修。构建成功也先只做静态审查，再决定是否在测试机安装；不要用主 Apple ID。

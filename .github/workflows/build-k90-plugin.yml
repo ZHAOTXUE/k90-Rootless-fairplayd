@@ -12,6 +12,23 @@ on:
       - '.github/workflows/build-k90-plugin.yml'
 
 jobs:
+  host-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Static checks and plugin host tests
+        run: |
+          set -eux
+          clang --version
+          curl -fsSL -o /tmp/mbedtls.tar.bz2 \
+            https://github.com/Mbed-TLS/mbedtls/releases/download/mbedtls-3.6.2/mbedtls-3.6.2.tar.bz2
+          mkdir -p /tmp/mbedtls
+          tar -xjf /tmp/mbedtls.tar.bz2 -C /tmp/mbedtls --strip-components=1
+          python3 scripts/check-k90-plugin.py
+          K90AS_MBEDTLS_DIR=/tmp/mbedtls python3 packages/userland/k90as-auth/tests/test_fp_enroll_host.py
+
   build-plugin:
     runs-on: macos-latest
     timeout-minutes: 120

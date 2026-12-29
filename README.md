@@ -35,6 +35,7 @@
 
 - [纯插件路线（2026-12-29 更新）](docs/route-pure-plugin.md)
 - [K90 插件源码适配说明](packages/userland/k90as-auth/K90-PORTING.md)（GPL-3.0 fork of iAuth 0.7.0；未构建）
+- [GitHub Actions 构建说明](docs/github-actions.md)
 - [Phase 0 总览](docs/phase0/README.md)
 - [源码基线与环境](docs/phase0/01-baseline.md)
 - [组件对照与 K90 集成点](docs/phase0/02-component-map.md)

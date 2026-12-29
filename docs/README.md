@@ -9,6 +9,7 @@
   - [05 测试与验收矩阵](phase0/05-test-and-acceptance.md)
   - [06 待决策问题](phase0/06-open-questions.md)
 - [K90 插件源码适配说明](../packages/userland/k90as-auth/K90-PORTING.md)
+- [GitHub Actions 构建](github-actions.md)
 - [兼容矩阵](../compat/README.md)
 - [NOTICE](../NOTICE.md) · [AGENTS](../AGENTS.md)
 
