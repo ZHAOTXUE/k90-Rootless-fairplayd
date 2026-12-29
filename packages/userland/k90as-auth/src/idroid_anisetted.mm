@@ -1083,6 +1083,10 @@ class AuthState {
     if (!from_hex(guid, hwvec) || hwvec.size() != 6) {
       return fail(500, @"invalid_store_guid");
     }
+    std::string guid_upper = guid;
+    for (char& ch : guid_upper) {
+      if (ch >= 'a' && ch <= 'f') ch = static_cast<char>(ch - ('a' - 'A'));
+    }
     uint8_t hw6[6];
     memcpy(hw6, hwvec.data(), sizeof(hw6));
 
@@ -1105,7 +1109,7 @@ class AuthState {
 
     NSDictionary* plist = @{
       @"kbsync": [NSString stringWithUTF8String:kbsync_b64.c_str()],
-      @"guid": [NSString stringWithUTF8String:guid.c_str()],
+      @"guid": [NSString stringWithUTF8String:guid_upper.c_str()],
       @"machineName": @"K90Mac",
       @"ownerDsid": @(dsid),
       @"needDiv": @"1",
