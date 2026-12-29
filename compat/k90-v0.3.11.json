@@ -1,10 +1,21 @@
 {
   "schema_version": 1,
   "project": "k90-apple-services",
-  "generated_at": "2026-12-29T08:00:00+08:00",
-  "phase": "phase0",
-  "status": "research-only",
+  "generated_at": "2026-12-29T09:20:00+08:00",
+  "phase": "phase1-pure-plugin-port",
+  "status": "port-in-progress",
   "route": "pure-plugin (primary); kernel boot image (optional fallback)",
+  "plugin_source": {
+    "path": "packages/userland/k90as-auth",
+    "upstream": "tiann/iauth",
+    "upstream_version": "v0.7.0",
+    "upstream_main_commit": "9e2a1e3f65109132607d7872d89264aed7c1cbf9",
+    "local_package": "dev.k90as.appleauth",
+    "local_version": "0.7.0-k90.0",
+    "license": "GPL-3.0",
+    "built": false,
+    "tested_on_k90": false
+  },
   "k90": {
     "tag": "v0.3.11",
     "top_commit": "ba00e9b196d83e02baa6c55f9086a4153fb92d53",
@@ -47,9 +58,9 @@
     "gpl_source_packages": []
   },
   "features": {
-    "pure_plugin": "not-started",
+    "pure_plugin": "port-in-progress",
     "fairplay_self_enroll": "not-started",
-    "offline_fairplay_decrypt": "not-started",
+    "offline_fairplay_decrypt": "upstream-import-required",
     "hakios_fp": "not-started",
     "app_store_parity": "not-started",
     "apple_id": "not-started",
@@ -63,6 +74,10 @@
     "phase0_static_review": true,
     "license_inventory": true,
     "iauth_source_reviewed": true,
+    "iauth_source_vendored": true,
+    "k90_plugin_source_adapted": true,
+    "k90_plugin_built": false,
+    "k90_plugin_installed": false,
     "k90_community_plugin_verified": false,
     "host_build_reproduced": false,
     "device_boot_tested": false,
@@ -79,12 +94,12 @@
   },
   "blockers": [
     "no macOS/Xcode build environment for arm64e plugin/debs; a released community deb would not need local Mac to install",
-    "community K90 plugin source/package not obtained; its internals and safety are unverified",
-    "tiann/iauth 0.7.0 targets iDroid iOS 27.2.1, not K90 iOS 26.6.2; private-API and package adaptation required",
-    "iauth AuthCompat.plist injects installd and mobileactivationd, both K90 Tweak denylist targets; pure-plugin workaround undecided",
-    "iauth cannot generate the 16-byte FairPlay credential; self-enroll/offline-decrypt component must be sourced and integrated",
+    "K90 fork is based on iAuth v0.7.0 for iDroid/iOS 27.2.1 and has not been compiled or tested against iOS 26.6.2",
+    "installd and mobileactivationd were removed from the K90 Tweak filter because K90 hard-denies them; Apple ID/App Store may still need equivalent hooks",
+    "iauth cannot generate the 16-byte FairPlay credential; self-enroll/offline-decrypt component still missing",
+    "K90 daemons require Rootless, ElleKit, tweak injection and the annibale_jb_daemons allowlist to be enabled by the user",
     "GPL-3.0 plugin, Apple CDN assets, Apple ID 5-device limit, account risk and ToS/DRM review pending",
     "kernel FairPlay/App Store parity remains an optional fallback, not required for the primary pure-plugin route"
   ],
-  "notes": "Phase 0 research only; no installable artifacts. Pure plugin route is primary; kernel boot image route is optional fallback. Do not deploy, flash, or treat this entry as support for Apple services."
+  "notes": "Phase 0 research plus first-round static K90 port of tiann/iauth v0.7.0 (GPL-3.0). No deb, kernel image or device test exists. Do not deploy, flash, or treat this entry as support for Apple services."
 }

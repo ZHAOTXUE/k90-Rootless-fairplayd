@@ -8,7 +8,8 @@
   - [04 许可证与合规边界](phase0/04-license-and-compliance.md)
   - [05 测试与验收矩阵](phase0/05-test-and-acceptance.md)
   - [06 待决策问题](phase0/06-open-questions.md)
+- [K90 插件源码适配说明](../packages/userland/k90as-auth/K90-PORTING.md)
 - [兼容矩阵](../compat/README.md)
 - [NOTICE](../NOTICE.md) · [AGENTS](../AGENTS.md)
 
-当前状态：Phase 0，只有文档和骨架，没有可刷写/可安装产物。
+当前状态：已完成 Phase 0 评审；纯插件路线第一轮静态源码适配已开始（GPL-3.0，基于 iAuth 0.7.0），**尚未构建、未安装，没有可安装产物**。内核镜像路线保留为备选。

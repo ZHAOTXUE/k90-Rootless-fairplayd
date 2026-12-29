@@ -1,6 +1,8 @@
 # 纯 Rootless 插件路线（2026-12-29 更新）
 
-> 状态：路线评估与源码审查。**尚未在 K90 上安装或测试任何纯插件方案，也没有可安装产物。** 本文记录为什么把「纯插件」从备选提升为主路线，以及它与之前内核路线的边界。
+> 状态：路线评估与源码审查；**第一轮 K90 静态移植已开始**（见 [K90-PORTING.md](../packages/userland/k90as-auth/K90-PORTING.md)），但尚未在 K90 上构建、安装或测试任何纯插件方案。
+
+> **2026-12-29 进展**：已将 `tiann/iauth` v0.7.0 导入 [`packages/userland/k90as-auth/`](../packages/userland/k90as-auth/)，完成第一轮 K90 适配：包名/版本改为 `dev.k90as.appleauth` / `0.7.0-k90.0`、最低系统改为 iOS 26.0、从 Tweak filter 移除 K90 硬排除的 `installd`/`mobileactivationd`、补充 K90 移植说明和未验证的 macOS CI 工作流。**尚未构建、未安装、未验证**；FairPlay 自充仍未实现。
 
 ## 1. 触发事实
 

@@ -1,0 +1,40 @@
+# iAuth (iDroid Apple Auth)
+
+> iAuth is a free, open-source package for iDroid, the Android app that runs iOS on Android phones. It adds Apple Account sign-in with two-factor authentication, iCloud sign-in and App Store downloads to iOS 27.2.1 in iDroid. Everything runs on the phone; no Mac is needed. It is installed with the package manager Irisin from the source {{repo_url}}.
+
+Current version: {{version}}. Package identifier: `dev.idroid.ext.appleauth`. Name in Irisin: iDroid Apple Auth. License: GPL-3.0-or-later.
+
+Facts to get right:
+
+- iAuth is a package for iDroid (https://idroid.run/). It is not a standalone Android app and does not run on real iPhones.
+- "iAuth" is the short name of the project and also the name of the small app it puts on the Home Screen, which only imports an authorization for encrypted apps.
+- It needs iDroid beta 0.12.0-408 or later. In iDroid's settings (Device page, Package environment, Android side), first "Install Bootstrap…", then turn on "Enable tweak injection". Without the second one, iAuth installs but has no effect. iDroid must be fully restarted after installing ("Shut down all instances", then open it again).
+- Earlier iDroid versions used Sileo. After updating iDroid, the old environment (/var/jb) and the iAuth in it no longer work; remove it in iDroid's settings, install the new bootstrap, then install iAuth again.
+- There is a package per bootstrap: iphoneos-arm64e for RootHide (recommended by iDroid) and iphoneos-arm64 for Rootless. Irisin shows only the matching one. RootHide needs a version after 0.6.0.
+- App Store apps are encrypted for the account that downloaded them. They install without further steps, but open only after the user imports an authorization (`.fpauth` or a 16-byte credential) exported once from their own Apple silicon Mac or jailbroken iPhone, signed in to the same Apple Account. iAuth does not include or create authorizations.
+- iPhone-only apps that report "App Not Compatible", such as WeChat, download since version 0.4.4.
+- Not working yet: Sign in with Apple inside other apps, Apple Music, iCloud Drive.
+- iAuth needs ElleKit, which is installed with it. Only versions up to 0.6.0 conflicted with ElleKit.
+- iAuth is an independent project, not affiliated with or endorsed by Apple. It contains no Apple software.
+
+## Guides
+
+- [Install]({{base_url}}/install/): bootstrap and tweak injection, Irisin source, restart, checking that it runs, manual install, update, uninstall
+- [Sign in]({{base_url}}/sign-in/): Apple Account and iCloud, first-time download, sign out, start over with a new device identity
+- [App Store]({{base_url}}/app-store/): downloads, "App Not Compatible", changing the store's country
+- [Encrypted apps]({{base_url}}/encrypted-apps/): export and import a `.fpauth` authorization
+- [Troubleshooting]({{base_url}}/troubleshooting/): error messages and fixes, logs
+
+## 中文教程
+
+- [安装]({{base_url}}/zh/install/)
+- [登录账户]({{base_url}}/zh/sign-in/)
+- [App Store]({{base_url}}/zh/app-store/)
+- [加密 App]({{base_url}}/zh/encrypted-apps/)
+- [排错]({{base_url}}/zh/troubleshooting/)
+
+## Project
+
+- [Source code]({{github}})
+- [Releases]({{github}}/releases)
+- [How it works]({{github}}/blob/main/docs/compatibility.md)

@@ -1,37 +1,33 @@
 # 用户态包目录
 
-> **2026-12-29 路线更新**：当前主路线是纯 Rootless/Sileo 插件（不需要内核改造），参考 [tiann/iauth](https://github.com/tiann/iauth) 0.7.0 的包结构，并补充端侧 FairPlay 凭证生成与离线解密。下表原 NX789J 派生的包规划保留为备选；纯插件包规划见 [docs/route-pure-plugin.md](../../docs/route-pure-plugin.md)。
+> **2026-12-29 路线更新**：当前主路线是纯 Rootless/Sileo 插件（不需要内核改造），以 [tiann/iauth](https://github.com/tiann/iauth) 0.7.0 为基线，并计划补上端侧 FairPlay 凭证生成与离线解密。原 NX789J 派生方案保留为备选；整体评估见 [docs/route-pure-plugin.md](../../docs/route-pure-plugin.md)。
 
-**Phase 0：此目录尚无 `.deb`、源码或构建产物。** 这里只定义将来的 GPL 用户态包结构。
+**状态：已有第一轮静态移植源码，但尚无 `.deb` 或构建产物。** 当前源码在 [`k90as-auth/`](k90as-auth/)，说明见 [K90-PORTING.md](k90as-auth/K90-PORTING.md)。
 
-## 计划包
+## 当前包
 
-| 包（暂定） | 组件 | 许可证 | 对应能力 |
+| 包 | 来源/组件 | 许可证 | 状态 |
 |---|---|---|---|
-| `k90as-anisetted` | `redwood_anisetted` 适配 + 配置/启动脚本 | GPL-3.0-or-later | 软 ADI/Anisette、`127.0.0.1:6969`、2FA 验证码端点（若启用） |
-| `k90as-nacd` | `redwood_nacd` + `rw_apns_crypto.h` + Unicorn/AppleAccount/apsd 适配 | GPL-3.0-or-later | NAC 签名、APNs 身份签发/续签 |
-| `k90as-fpenroll` | `redwood_fp_enroll` + `appleseum` 适配 | GPL-3.0-or-later | FairPlay 自动授权/凭据落盘 |
-| `k90as-storehooks` | 从 `inject_store26.m` 拆分的 App Store/AuthKit/iCloud 钩子库 | GPL-3.0-or-later | App Store、Apple ID、iCloud、设置页退登 |
-| `k90as-fphooks` | `inject_fp26.c` 拆分的 FairPlay 安装钩子 | GPL-3.0-or-later | `installd` 等安装链；需专用注入路径 |
-| `k90as-source` | 上述源码与 Unicorn/iauth 等依赖的源码归档 | GPL-3.0-or-later | 随二进制发布，满足 GPL 源码义务 |
+| `dev.k90as.appleauth`（0.7.0-k90.0） | iAuth 0.7.0 fork：`AuthCompat.dylib`、`idroid-anisetted`、`idroid-nacd`、`idroid-fairplayd`、importer | GPL-3.0 | 源码已适配；**未构建、未安装** |
+| 端侧 FairPlay 自充（待定） | 参考 NX789J `redwood_fp_enroll`/`appleseum` 或等价实现；接入 `idroid-fairplayd` 凭证库 | GPL-3.0 | 未开始 |
+| APNs（可选，待定） | NX789J `redwood_nacd`/`rw_apns_crypto` 类用户态；不涉及内核 | GPL-3.0 | 未开始，iAuth 当前不含独立 APNs |
 
-## 计划安装位置
+## 安装位置（计划）
 
-- Rootless 前缀：`/private/var/annibale-jb/procursus`，通过 `/var/jb` 访问（由 K90 的 `annibale-settingsd` 维护）。
-- Tweak：`/var/jb/usr/lib/TweakInject`，由 `libannibale-tweaks.dylib` + ElleKit 加载；需要用户开启插件注入并安装 ElleKit。
-- 守护进程：`/var/jb/Library/LaunchDaemons`；K90 的 iOS launchd 不直接读取此目录，需 `annibale_jb_daemons` 的用户允许列表（`/private/var/annibale-settings/jb-daemons.enabled`）才能启动。安全模式/停用 `/var/jb` 时跳过。
-- 持久状态：计划使用 `/private/var/annibale-apple/`（名称待定）存放 ADI、NAC、APNs/凭证；不放仓库、不放共享目录。APNs 证书按 NX789J 经验落在 `apsd` 可读的沙箱路径或回退路径（`0600 mobile:mobile`）。
+- Rootless 前缀：`/private/var/annibale-jb/procursus`，通过 `/var/jb` 访问。
+- Tweak：`/var/jb/usr/lib/TweakInject/AuthCompat.dylib` + `.plist`，由 K90 的 `libannibale-tweaks` + ElleKit 加载；需要 K90 控制开启 Rootless、安装 ElleKit、开启插件注入。
+- 守护进程：`/var/jb/Library/LaunchDaemons/dev.idroid.ext.{anisetted,nacd,fairplayd}.plist`；K90 的 launchd 不读该目录，须由 `annibale_jb_daemons`（`/private/var/annibale-settings/jb-daemons.enabled`）允许并启动。安全模式/停用 `/var/jb` 时跳过。
+- 状态：iAuth 当前使用 `<jbroot>/var/db/idroid-auth/`（封装的 `idroid_jbpath`）；K90 上是否改到独立状态目录待定。
 
-## 注入约束
+## 注入与缺口
 
-- 普通目标优先用 Tweak 机制（`kern.exec_inject` + `libannibale-tweaks`），但 `installd`、`mobileactivationd` 在 K90 硬排除列表中；它们必须通过 `etc/inject.conf` 的专用注入库，或先调整策略/决策。
-- 不把 `inject_store26.m` 作为单文件包；按 `App Store / AuthKit / iCloud / APNs / 2FA / 设置页` 拆分，单文件保持可审查规模。
-- 所有钩子必须有明确作用域（域名/类/进程）、失败回退和不影响原系统功能的开关。
-- 不链接 GPL 组件到内核；不把 Apple 二进制打进包。
+- K90 硬排除 `installd`、`mobileactivationd`；本 fork 已把这两个目标从 `AuthCompat.plist` 移除，但尚未验证 Apple ID 登录/App Store 安装是否依赖它们，也未找到替代注入方案。
+- `idroid-fairplayd` 目前只支持导入的 `.fpauth` 或 16 字节凭证；**不能自生成**。端侧 FairPlay 自充是下一步最重要缺口。
+- 不注入 `securityd`；不修改 K90 主线；不把 GPL 代码链接进内核。
+- 不把 Apple 二进制、IPSW、凭证或带 token 的日志放进包/仓库。
 
 ## 发布前置
 
-- 给出每个 `.deb` 的 SHA-256、依赖、支持的 K90 版本；
-- 同时发布对应 GPL 源码包；
-- 通过 [docs/phase0/05-test-and-acceptance.md](../../docs/phase0/05-test-and-acceptance.md) 的阶段门槛；
-- 更新 `compat/k90-vX.Y.Z.json`。
+- 给出 `.deb` 的 SHA-256、依赖、支持的 K90 版本与对应源码包；
+- 通过 [docs/phase0/05-test-and-acceptance.md](../../docs/phase0/05-test-and-acceptance.md) 的阶段门槛（纯插件项），并更新 `compat/k90-v0.3.11.json`；
+- 在测试 Apple ID、专用测试机与可回退状态下验证。

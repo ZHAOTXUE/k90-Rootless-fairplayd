@@ -1,0 +1,48 @@
+name: Build K90 Apple Auth plugin (experimental)
+
+# UNTESTED WORKFLOW: the K90 fork has not been compiled yet. This workflow is provided so
+# the port can be built on a macOS runner when no local Mac is available. It requires a
+# runner image with Xcode and an iOS 26 SDK (adjust runs-on/xcode-select as needed).
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'packages/userland/k90as-auth/**'
+      - '.github/workflows/build-k90-plugin.yml'
+
+jobs:
+  build-plugin:
+    runs-on: macos-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Show Xcode and iOS SDK
+        run: |
+          set -eux
+          xcodebuild -version
+          xcrun --sdk iphoneos --show-sdk-path
+          xcrun --sdk iphoneos --show-sdk-version
+
+      - name: Static checks (Linux/macOS-safe, no build)
+        run: python3 scripts/check-k90-plugin.py
+
+      - name: Build K90 fork (iOS 26.0 minimum)
+        run: |
+          set -eux
+          cd packages/userland/k90as-auth
+          chmod +x build.sh build_deps.sh
+          ./build.sh
+
+      - name: List package outputs
+        run: |
+          ls -l packages/userland/k90as-auth/out/
+          sha256sum packages/userland/k90as-auth/out/*.deb || true
+
+      - name: Upload debs
+        uses: actions/upload-artifact@v4
+        with:
+          name: k90as-auth-debs
+          path: packages/userland/k90as-auth/out/*.deb
+          if-no-files-found: error

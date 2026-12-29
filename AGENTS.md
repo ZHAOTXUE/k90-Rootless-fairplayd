@@ -15,6 +15,7 @@
 
 ## 许可证与合规
 
+- `packages/userland/k90as-auth/` 是 GPL-3.0 的 iAuth 0.7.0 派生源码；该目录及其衍生产物必须保持 GPL-3.0，保留上游 LICENSE/版权/署名，不得改标为 MIT。
 - **GPL 用户态与内核严格隔离**：GPL-3.0-or-later 组件以独立进程/独立源码包发布，不得链接进 APSL-2.0 内核或 MIT 主线用户态。
 - 保留每个移植文件的 `SPDX-License-Identifier`、版权行、上游仓库链接；在 README/NOTICE 中致谢 NX789J、K90 与相关上游。
 - 仓库不得包含 Apple 二进制、IPSW、FairPlay 凭据、APNs 私钥、Apple ID 令牌、设备序列号、IMEI/IMSI/MAC、账号数据或未脱敏日志。

@@ -1,8 +1,14 @@
 # 脚本目录
 
-**Phase 0：尚无构建或发布脚本。** 这里只列出计划中的入口和约束。
+**当前主路线是纯插件（GPL，`packages/userland/k90as-auth/`）。** 本目录目前只有一个不依赖 Xcode 的静态检查脚本；纯插件构建脚本在该包的 `build.sh`，需要 macOS + Xcode。内核路线的脚本仍为备选规划。
 
-## 计划脚本
+## 现有脚本
+
+| 脚本 | 作用 | 运行环境 |
+|---|---|---|
+| [`check-k90-plugin.py`](check-k90-plugin.py) | 校验 K90 包的包名/版本/plist/filter/脚本语法/兼容矩阵声明；不编译、不测试 | Linux/macOS/WSL + Python 3 |
+
+## 计划脚本（主路线：纯插件）
 
 | 脚本 | 作用 | 运行环境 |
 |---|---|---|
@@ -16,7 +22,7 @@
 
 ## 现状
 
-- 当前项目目录只包含文档/骨架；没有脚本实现。
+- 纯插件源码在 `packages/userland/k90as-auth/`（GPL-3.0，iAuth 0.7.0 fork）；其 `build.sh` 需要 macOS + Xcode，本机（Windows + WSL2）尚无 Xcode，**未构建**。
+- `.github/workflows/build-k90-plugin.yml` 是未验证的 macOS CI 构建模板。
 - Phase 0 的源码快照在仓库外的 `phase0/src/`，不纳入 Git。
-- 当前主机没有 Xcode；Phase 1 之前必须落实 macOS 构建资源（见 [06-open-questions](../docs/phase0/06-open-questions.md)）。
-- 任何会写手机/刷机的脚本都必须要求显式确认，并默认只操作 `boot_a`；不得自动改 GPT 或数据卷。
+- 内核路线（含本目录规划的内核/镜像脚本）降为备选，不继续投入。
