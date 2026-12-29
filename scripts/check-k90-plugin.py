@@ -86,7 +86,7 @@ def main() -> int:
         check(compat["plugin_source"]["local_package"] == "dev.k90as.appleauth", "compat records plugin package")
         check(compat["verification"]["k90_plugin_built"] is True, "compat records the CI build")
         check(compat["build"]["plugin_build"] == "success", "compat records build success")
-        check(compat["verification"]["k90_plugin_installed"] is False, "compat does not claim installation")
+        check(compat["verification"]["k90_plugin_installed"] is True, "compat records installation")
         if compat["build"]["artifact_downloaded"]:
             check(bool(compat["build"].get("artifact_zip_sha256")), "downloaded artifact has zip SHA-256")
             check(len(compat["build"].get("deb_sha256", {})) == 2, "downloaded artifact has both deb SHA-256s")
