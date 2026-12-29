@@ -41,4 +41,4 @@ out/dev.k90as.appleauth_0.7.0-k90.0_iphoneos-arm64e.deb   # RootHide（备用）
 - `fetch_deps.sh` 拉取依赖或 `cmake`/Unicorn 编译失败；
 - K90 适配改动（iOS 26.0、包名、filter）导致的编译或打包问题。
 
-失败时把 run URL 或失败步骤日志发来，按日志修。构建成功也先只做静态审查，再决定是否在测试机安装；不要用主 Apple ID。
+失败时把 run URL 或失败步骤日志发来，按日志修。为方便无管理权限时排查，macOS 构建失败时工作流会把 `build.log` 推到 `ci-logs` 分支（不包含凭据/账户数据）；可直接查看 `https://raw.githubusercontent.com/ZHAOTXUE/k90-Rootless-fairplayd/ci-logs/build.log`。构建成功也先只做静态审查，再决定是否在测试机安装；不要用主 Apple ID。
