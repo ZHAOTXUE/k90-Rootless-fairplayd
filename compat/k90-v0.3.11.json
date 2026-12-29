@@ -78,6 +78,7 @@
     "k90_plugin_source_adapted": true,
     "fp_enroll_core_vendored": true,
     "fp_enroll_core_host_tested": true,
+    "fp_enroll_core_linked_into_anisetted": true,
     "fp_enroll_daemon_integrated": false,
     "k90_plugin_built": false,
     "k90_plugin_installed": false,
