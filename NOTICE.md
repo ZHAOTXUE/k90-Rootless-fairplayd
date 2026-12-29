@@ -2,7 +2,7 @@
 
 K90 Apple Services 是非官方独立研究项目，与 Apple Inc.、Xiaomi / REDMI、Qualcomm 及 NX789J / K90 上游作者没有隶属或背书关系。
 
-**当前状态说明**：本仓库包含原创文档、骨架、许可证文本，以及 `packages/userland/k90as-auth/` 下 **GPL-3.0 的 tiann/iauth 0.7.0 派生源码**（保留上游 LICENSE、版权和署名）。尚未复制或分发 NX789J 源代码、Apple 二进制或设备固件。下面列出后续移植会涉及的来源与许可证义务。
+**当前状态说明**：本仓库包含原创文档、骨架、许可证文本；`packages/userland/k90as-auth/` 下 **GPL-3.0 的 tiann/iauth 0.7.0 派生源码**（保留上游 LICENSE、版权和署名）；以及 `packages/userland/k90as-auth/src/fp_enroll/` 下从 NX789J（commit `64426ec1`）复制的 **FairPlay 机器授权核心**（GPL-3.0，协议常量来自 appleseum Apache-2.0）。尚未复制 NX789J 的其余源码、Apple 二进制或设备固件。
 
 ## 参考项目与许可证
 

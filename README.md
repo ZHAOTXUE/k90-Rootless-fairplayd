@@ -2,7 +2,7 @@
 
 > 非官方、独立于 [iola1999/hackios-redmi-k90-annibale](https://github.com/iola1999/hackios-redmi-k90-annibale) 的可选扩展项目。目标是在 REDMI K90 的 HackiOS 上增加 Apple ID、iCloud、App Store 与 APNs 能力。
 >
-> **状态：当前主路线为「纯 Rootless/Sileo 插件」。第一轮 K90 源码适配已开始（`packages/userland/k90as-auth`，基于 tiann/iauth 0.7.0，GPL-3.0），但尚未构建、未安装、未真机验证；没有可安装产物。**
+> **状态：当前主路线为「纯 Rootless/Sileo 插件」。第一轮 K90 源码适配已开始（`packages/userland/k90as-auth`，基于 tiann/iauth 0.7.0，GPL-3.0），并移植了 NX789J 的 FairPlay 自充核心（仅宿主测试通过）；尚未构建完整 `.deb`、未安装、未真机验证。**
 
 > **2026-12-29 路线更新**：社区截图显示 K90 已有纯 `/var/jb` 插件（`K90 App Store 下载与解密` 0.7.0-k90.5，作者 xiaobai）实现 Apple ID 登录、App Store 下载和安装后离线解密，且声明不改内核与 root 只读卷；帖文致谢了 [tiann/iauth](https://github.com/tiann/iauth)。因此主路线改为**纯插件**（iAuth 类 Apple 服务包 + 端侧 FairPlay 凭证/离线解密），内核 `boot-ios.img` 路线降为可选备选。详见 [纯插件路线](docs/route-pure-plugin.md)。
 
@@ -29,7 +29,7 @@
 
 完整的 tarball 哈希、获取日期和工具链约束见 [docs/phase0/01-baseline.md](docs/phase0/01-baseline.md)。iauth 审查见 [docs/route-pure-plugin.md](docs/route-pure-plugin.md)。
 
-**构建环境提醒**：K90 内核与 arm64e 用户态都需要 macOS + Xcode；当前主机是 Windows + WSL2，不能编译内核或 arm64e 插件。纯插件路线**不再需要构建内核**，但仍需要 Xcode 才能自建 `.deb`；如果社区插件已经发布，安装本身不需要本地 Mac。内核路线保留为备选。
+**构建环境提醒**：K90 内核与 arm64e 用户态都需要 macOS + Xcode；当前主机是 Windows + WSL2，不能编译内核或 arm64e 插件。纯插件路线**不再需要构建内核**，但自建 `.deb` 仍需要 Xcode；已准备 `.github/workflows/build-k90-plugin.yml`，可在公开 GitHub 仓库的 macOS runner 上尝试构建。内核路线保留为备选。
 
 ## 3. Phase 0 产物
 
@@ -64,4 +64,4 @@
 
 ## 6. 致谢与许可
 
-本仓库现在包含：原创文档、骨架、许可证文本，以及 `packages/userland/k90as-auth/` 下 **GPL-3.0 的 tiann/iauth 0.7.0 派生源码**（见其 `LICENSE` 和 `K90-PORTING.md`）。尚未复制 NX789J 源码。设计与后续移植参考 NX789J、K90、[tiann/iauth](https://github.com/tiann/iauth)、apple-auth、appleseum、iOSStore、Unicorn 等项目；社区 K90 插件 `0.7.0-k90.5`（作者 xiaobai）及社区帖文仅作为路线证据，未包含其代码。署名与许可证映射见 [NOTICE.md](NOTICE.md)。本项目原创文档/脚本采用 MIT（见 [LICENSE](LICENSE)）；`packages/userland/k90as-auth/` 及其衍生产物按 GPL-3.0，内核备选补丁按 APSL-2.0/MIT。
+本仓库现在包含：原创文档、骨架、许可证文本；`packages/userland/k90as-auth/` 下 **GPL-3.0 的 tiann/iauth 0.7.0 派生源码**；以及从 NX789J（commit `64426ec1`）复制的 **FairPlay 自充核心** `src/fp_enroll/`（GPL-3.0，已通过宿主测试，尚未接入 daemon/构建）。其余 NX789J 源码尚未复制。署名与许可证映射见 [NOTICE.md](NOTICE.md)。本项目原创文档/脚本采用 MIT（见 [LICENSE](LICENSE)）；`packages/userland/k90as-auth/` 及其衍生产物按 GPL-3.0，内核备选补丁按 APSL-2.0/MIT。

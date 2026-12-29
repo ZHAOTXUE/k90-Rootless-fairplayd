@@ -56,6 +56,20 @@ def main() -> int:
         rc = subprocess.run(["bash", "-n", str(PLUGIN / script)]).returncode
         check(rc == 0, f"{script} passes bash -n")
 
+    for rel in (
+        "src/fp_enroll/redwood_fp_enroll.cpp",
+        "src/fp_enroll/redwood_fp_enroll.h",
+        "src/fp_enroll/redwood_fp_enroll_assets.h",
+        "tests/test_fp_enroll_host.py",
+    ):
+        check((PLUGIN / rel).is_file(), f"present: {rel}")
+    core_text = (PLUGIN / "src/fp_enroll/redwood_fp_enroll.cpp").read_text(encoding="utf-8")
+    check("SPDX-License-Identifier: GPL-3.0-or-later" in core_text, "fp_enroll core keeps GPL header")
+
+    for test in ("tests/test_jbroot.py", "tests/test_tweak_filter.py"):
+        rc = subprocess.run([sys.executable, test], cwd=PLUGIN).returncode
+        check(rc == 0, f"{test} passes")
+
     try:
         compat = json.loads((ROOT / "compat" / "k90-v0.3.11.json").read_text(encoding="utf-8"))
         check(compat["plugin_source"]["local_package"] == "dev.k90as.appleauth", "compat records plugin package")

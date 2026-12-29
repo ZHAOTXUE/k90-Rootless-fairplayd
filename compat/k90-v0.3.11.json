@@ -59,7 +59,7 @@
   },
   "features": {
     "pure_plugin": "port-in-progress",
-    "fairplay_self_enroll": "not-started",
+    "fairplay_self_enroll": "core-ported-host-tested",
     "offline_fairplay_decrypt": "upstream-import-required",
     "hakios_fp": "not-started",
     "app_store_parity": "not-started",
@@ -76,6 +76,9 @@
     "iauth_source_reviewed": true,
     "iauth_source_vendored": true,
     "k90_plugin_source_adapted": true,
+    "fp_enroll_core_vendored": true,
+    "fp_enroll_core_host_tested": true,
+    "fp_enroll_daemon_integrated": false,
     "k90_plugin_built": false,
     "k90_plugin_installed": false,
     "k90_community_plugin_verified": false,
@@ -96,7 +99,7 @@
     "no macOS/Xcode build environment for arm64e plugin/debs; a released community deb would not need local Mac to install",
     "K90 fork is based on iAuth v0.7.0 for iDroid/iOS 27.2.1 and has not been compiled or tested against iOS 26.6.2",
     "installd and mobileactivationd were removed from the K90 Tweak filter because K90 hard-denies them; Apple ID/App Store may still need equivalent hooks",
-    "iauth cannot generate the 16-byte FairPlay credential; self-enroll/offline-decrypt component still missing",
+    "iauth cannot generate the 16-byte FairPlay credential; NX789J fp_enroll core is ported and host-tested, but HTTP auto-enroll/daemon integration and live Apple authorization are still missing",
     "K90 daemons require Rootless, ElleKit, tweak injection and the annibale_jb_daemons allowlist to be enabled by the user",
     "GPL-3.0 plugin, Apple CDN assets, Apple ID 5-device limit, account risk and ToS/DRM review pending",
     "kernel FairPlay/App Store parity remains an optional fallback, not required for the primary pure-plugin route"

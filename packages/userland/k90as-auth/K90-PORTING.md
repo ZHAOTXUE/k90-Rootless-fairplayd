@@ -84,11 +84,12 @@ K90 的 Rootless 与插件注入默认关闭（见 K90 官方 `docs/k90-control.
 
 iAuth `idroid-fairplayd` 不能自行生成 16 字节 FairPlay 凭证：它只支持导入用户自己的 `.fpauth`（Apple Silicon Mac 导出）或 16 字节凭证（`POST /v1/fairplay/import`，`application/octet-stream`，body 恰为 16 字节）。没有凭证时，`cryptid=1` 的 App Store 应用仍无法离线解密启动。
 
-社区 K90 插件描述声称“机内自生成 16 字节 FairPlay 凭证”，这部分**不在 iAuth 里**。下一步需要：
+社区 K90 插件描述声称“机内自生成 16 字节 FairPlay 凭证”，这部分**不在 iAuth 里**。当前进展：
 
-- 参考 NX789J 的 `redwood_fp_enroll.cpp`（约 2.1k 行，纯 C++20；搭配 `redwood_fp_enroll_assets.h`、`redwood_fp_enroll.h`）和 `redwood_anisetted.mm` 里的自动授权逻辑，做成独立的 GPL 用户态组件；
-- 将生成结果安全写入 `idroid-fairplayd` 的 credential store，或调用其 `POST /v1/fairplay/import`（16 字节二进制 body）导入；处理 5 台电脑授权限制与失败回退；
-- 或从其他可信来源取得可复用的端侧 FairPlay 授权实现。
+- 已从 NX789J（commit `64426ec1`）移植 `redwood_fp_enroll.{h,cpp}`、`redwood_fp_enroll_assets.h` 到 [`src/fp_enroll/`](src/fp_enroll/)，保留 GPL-3.0 头和 appleseum 署名。
+- 已在 Linux 宿主上跑通 `tests/test_fp_enroll_host.py` 的 7 组 ASan/UBSan 测试（32 个 kbsync 向量、keybag 派生、SIDB、端到端合成授权、篡改拒绝），需要 MbedTLS 3.6.2。
+- **尚未完成**：把这套核心接入 `idroid-anisetted` 的 HTTP 自动授权流程、在 `AuthCompat` 捕获 App Store X-Token/DSID 后触发、把生成的 credential 导入 `idroid-fairplayd`。完整接口设计见 [K90-FP-ENROLL.md](K90-FP-ENROLL.md)。
+- 另一个未验证点：iAuth 的 `idroid-fairplayd` 依赖 `installd` 钩子接受解密后二进制，而 K90 硬排除 `installd`；即使凭证能生成，安装链可能仍需改为“安装后离线解密/重签”路径（见 5.2 与 K90-FP-ENROLL §5）。
 
 ### 5.2 注入目标缺失
 
