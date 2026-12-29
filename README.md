@@ -29,12 +29,13 @@
 
 完整的 tarball 哈希、获取日期和工具链约束见 [docs/phase0/01-baseline.md](docs/phase0/01-baseline.md)。iauth 审查见 [docs/route-pure-plugin.md](docs/route-pure-plugin.md)。
 
-**构建环境提醒**：K90 内核与 arm64e 用户态都需要 macOS + Xcode；当前主机是 Windows + WSL2，不能编译内核或 arm64e 插件。纯插件路线**不再需要构建内核**；GitHub Actions 已用 `macos-15` + Xcode 26 成功构建插件（[run 52437284507](https://github.com/ZHAOTXUE/k90-Rootless-fairplayd/actions/runs/52437284507)），artifact 名为 `k90as-auth-debs`。内核路线保留为备选。
+**构建环境提醒**：K90 内核与 arm64e 用户态都需要 macOS + Xcode；当前主机是 Windows + WSL2，不能编译内核或 arm64e 插件。纯插件路线**不再需要构建内核**；GitHub Actions 已两次成功构建插件：`macos-15` + Xcode 26（[run 52437284507](https://github.com/ZHAOTXUE/k90-Rootless-fairplayd/actions/runs/52437284507)）与 `macos-26` + Xcode 26.6（[run 52445197582](https://github.com/ZHAOTXUE/k90-Rootless-fairplayd/actions/runs/52445197582)），artifact 名为 `k90as-auth-debs`，`ci-artifacts` 分支也可直接取包。内核路线保留为备选。
 
 ## 3. Phase 0 产物
 
 - [纯插件路线（2026-12-29 更新）](docs/route-pure-plugin.md)
-- [K90 插件源码适配说明](packages/userland/k90as-auth/K90-PORTING.md)（GPL-3.0 fork of iAuth 0.7.0；未构建）
+- [K90 插件源码适配说明](packages/userland/k90as-auth/K90-PORTING.md)（GPL-3.0 fork of iAuth 0.7.0；已 CI 构建，未真机测试）
+- [K90 真机验证计划](docs/k90-device-test-plan.md)（待用户逐项确认，当前未执行）
 - [GitHub Actions 构建说明](docs/github-actions.md)
 - [Phase 0 总览](docs/phase0/README.md)
 - [源码基线与环境](docs/phase0/01-baseline.md)
