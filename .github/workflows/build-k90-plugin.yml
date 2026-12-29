@@ -108,6 +108,10 @@ jobs:
         if: failure()
         run: |
           set -eux
+          if [ ! -f build.log ]; then
+            echo "no build.log (failure happened before build)"
+            exit 0
+          fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git checkout -B ci-logs

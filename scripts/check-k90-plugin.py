@@ -81,8 +81,10 @@ def main() -> int:
     try:
         compat = json.loads((ROOT / "compat" / "k90-v0.3.11.json").read_text(encoding="utf-8"))
         check(compat["plugin_source"]["local_package"] == "dev.k90as.appleauth", "compat records plugin package")
-        check(compat["verification"]["k90_plugin_built"] is False, "compat does not claim a build")
+        check(compat["verification"]["k90_plugin_built"] is True, "compat records the CI build")
+        check(compat["build"]["plugin_build"] == "success", "compat records build success")
         check(compat["verification"]["k90_plugin_installed"] is False, "compat does not claim installation")
+        check(compat["build"]["artifact_downloaded"] is False, "compat does not claim artifact download")
     except Exception as exc:  # noqa: BLE001
         check(False, f"compat JSON readable: {exc}")
 
