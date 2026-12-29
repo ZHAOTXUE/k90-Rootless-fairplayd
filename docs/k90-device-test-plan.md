@@ -2,7 +2,16 @@
 
 > 实验性计划，尚未执行。任何安装、开启插件注入/后台服务、登录 Apple ID 或下载 App 的动作，都必须先得到用户逐项确认。不要刷写 `boot_a`、内核或系统卷。只使用测试 Apple 账户，不输入主账户、不进行付费购买，不提交凭据、验证码或完整日志。
 
-## 0. 当前可用的包
+## 0. 当前授权与本地测试包（2026-12-29）
+
+- 用户已确认：K90 的 Rootless、Sileo、ElleKit 与「插件注入」均已开启；允许通过 **Sileo 本地安装**只写入 Rootless 插件包，不刷 boot/内核/系统卷。
+- 由于 CI 的 K90.2 构建仍在排队，先使用本地补丁包：
+  - 路径：`D:\hackios-k90\work\k90-mode1\dev.k90as.appleauth_0.7.0-k90.0+mode1_iphoneos-arm64.deb`
+  - SHA-256：`6FD73310AE716F2C14A79DBF9594A487553EC69AFCC8AB8E6398718B9DB83026`
+  - 仅将 K90.0 包的 `AuthCompat.plist` 替换为带 `Filter.Mode=Any` 的版本；已核对二进制哈希未变，gzip 打包格式与原包一致。
+  - 它**不是 CI 产物**，`Version` 为 `0.7.0-k90.0+mode1`；正式 CI K90.2 构建完成后应升级到 K90.2。
+
+## 0.1 当前可用的包
 
 - 不要安装 K90.0 artifact：它缺少 K90 必需的 `AuthCompat.plist` `Filter.Mode=Any`，`appstored`/`akd` 等进程在 K90 的 AND 语义下不会加载 AuthCompat。
 - 使用 **K90.2** 包（源码版本 `0.7.0-k90.2`）：
