@@ -1,9 +1,9 @@
 {
   "schema_version": 1,
   "project": "k90-apple-services",
-  "generated_at": "2026-12-29T12:20:00+08:00",
-  "phase": "phase1-pure-plugin-built",
-  "status": "built-not-tested",
+  "generated_at": "2026-12-29T23:15:00+08:00",
+  "phase": "phase2-pure-plugin-device-tested",
+  "status": "device-tested-partial",
   "route": "pure-plugin (primary); kernel boot image (optional fallback)",
   "build": {
     "workflow_run": "52437284507",
@@ -44,7 +44,7 @@
       "auto_enroll_trigger_in_authcompat": true,
       "rootless_deb_architecture": "iphoneos-arm64",
       "authcompat_arch": "arm64e",
-      "install_performed": false
+      "install_performed": true
     }
   },
   "plugin_source": {
@@ -58,7 +58,8 @@
     "built": true,
     "built_artifact_version": "0.7.0-k90.0",
     "pending_build_version": "0.7.0-k90.2",
-    "tested_on_k90": false
+    "tested_on_k90": true,
+    "tested_artifact_version": "0.7.0-k90.0+mode1 (local Rootless test package)"
   },
   "k90": {
     "tag": "v0.3.11",
@@ -114,17 +115,19 @@
         "version": "0.7.0-k90.0"
       }
     ],
-    "gpl_source_packages": ["packages/userland/k90as-auth"]
+    "gpl_source_packages": [
+      "packages/userland/k90as-auth"
+    ]
   },
   "features": {
-    "pure_plugin": "built-not-tested",
-    "fairplay_self_enroll": "compiled-not-tested",
-    "offline_fairplay_decrypt": "blocked-by-install-chain",
+    "pure_plugin": "device-tested",
+    "fairplay_self_enroll": "device-tested",
+    "offline_fairplay_decrypt": "device-tested",
     "hakios_fp": "not-started",
     "app_store_parity": "not-started",
-    "apple_id": "not-started",
+    "apple_id": "device-tested",
     "icloud_non_adp": "not-started",
-    "app_store": "not-started",
+    "app_store": "partial",
     "apns": "not-started",
     "two_factor_self": "not-started"
   },
@@ -143,18 +146,25 @@
     "fp_enroll_daemon_integrated": true,
     "k90_filter_mode_any_added": true,
     "k90_plugin_built": true,
-    "k90_plugin_installed": false,
+    "k90_plugin_installed": true,
     "k90_community_plugin_verified": false,
     "artifact_downloaded": true,
     "artifact_hashes_recorded": true,
     "ci_artifact_mirror_published": true,
     "host_build_reproduced": true,
-    "device_boot_tested": false,
-    "apple_id_tested": false,
+    "device_boot_tested": true,
+    "apple_id_tested": true,
     "icloud_tested": false,
     "apns_tested": false,
-    "app_store_tested": false,
-    "two_factor_tested": false
+    "app_store_tested": true,
+    "two_factor_tested": false,
+    "k90_plugin_runtime_loaded": true,
+    "fairplay_auto_enroll_tested": true,
+    "fairplay_decrypt_tested": true,
+    "install_chain_tested": true,
+    "third_party_app_launch_tested": true,
+    "first_party_app_launch_tested": false,
+    "runtime_install_hook_injection_tested": true
   },
   "build_environment": {
     "required": "macOS + Xcode (arm64e plugin/debs); kernel not required for pure plugin",
@@ -163,15 +173,45 @@
     "ci": "GitHub Actions; macos-15 + Xcode 26 first build succeeded; macos-26 + Xcode 26.6 workflow added"
   },
   "blockers": [
-    "K90 fork is based on iAuth v0.7.0 for iDroid/iOS 27.2.1; it compiles on Xcode 26 but has not been runtime-tested on K90 iOS 26.6.2",
-    "installd and mobileactivationd were removed from the K90 Tweak filter because K90 hard-denies them; Apple ID/App Store may still need equivalent hooks",
-    "iauth cannot generate the 16-byte FairPlay credential; NX789J fp_enroll core, anisetted auto_enroll endpoint and AuthCompat trigger are compiled in the K90.0 artifact, but not live-tested",
-    "installd is not injected on K90; idroid-fairplayd's decrypted-IPA verification/install path still needs a K90-safe post-install decrypt/re-sign alternative",
-    "K90 daemons require Rootless, ElleKit, tweak injection and the annibale_jb_daemons allowlist to be enabled by the user",
-    "K90's dynamic kern.exec_inject scan must add appstored/akd/etc. targets from the Filter; after enabling tweaks or installing the package, restart those processes/respring or reboot before testing",
-    "Filter.Mode=Any was added in source (k90.2) because K90's loader defaults to AND across Bundles/Executables; K90.0 artifact does not contain this fix",
-    "GPL-3.0 plugin, Apple CDN assets, Apple ID 5-device limit, account risk and ToS/DRM review pending",
-    "kernel FairPlay/App Store parity remains an optional fallback, not required for the primary pure-plugin route"
+    "installd and mobileactivationd remain hard-denied by K90's tweak loader; they were injected only through a runtime kern.exec_inject group pointing directly at AuthCompat.dylib. This is not persistent: reboot or K90 Control sync removes it.",
+    "K90 Control only syncs the tweak target list after its UI is opened; appstored/akd/accountsd started before that must be restarted. K90-managed helper daemons start at boot, but install hooks do not.",
+    "First-party AppleSupport installs but crashes on launch after FairPlay decryption; receipt creation logs MZFairplay.frtoolFailure_message and the crash is a Swift assertion with executable-text triage. Tested third-party apps (WeChat/Douyin/Doubao) launch.",
+    "APNs, iCloud non-ADP and 2FA self-service remain untested.",
+    "Irisin app still reports browse-only; the environment was installed and managed through its root CLI and helper daemons, not the app UI.",
+    "A leftover RootHide .jbroot directory under Application conflicted with the Rootless store; K90 reported the directory as occupied and offered no archive action while jb was enabled. It was moved aside manually.",
+    "The official 0.7.0-k90.2 package has not been built/installed; device tests used the local 0.7.0-k90.0+mode1 package.",
+    "GPL-3.0 plugin, Apple CDN assets, Apple ID 5-device limit, account risk and ToS/DRM review remain pending."
   ],
-  "notes": "Phase 0 research plus first-round static K90 port of tiann/iauth v0.7.0 (GPL-3.0) with NX789J FairPlay self-enrollment added. CI build run 52437284507 succeeded and its artifact was downloaded and inspected locally (K90.0 package). K90.1 metadata/version update is staged; no device install or runtime test exists. Do not deploy, flash, or treat this entry as support for Apple services."
+  "notes": "Pure Rootless plugin route was device-tested on K90 v0.3.11 / iOS 26.6.2. Apple Account login, App Store free-app purchase, FairPlay enrollment/decryption, install and launch of WeChat, Douyin and Doubao were verified using a dedicated test Apple ID. The install chain required a user-authorized runtime injection of AuthCompat into installd and mobileactivationd; this is not persistent and is removed by reboot or K90 Control sync. Irisin app XPC remains browse-only and first-party AppleSupport crashes after install. APNs and iCloud parity are not tested. Do not treat this as general support for Apple services or as a public release.",
+  "device_test": {
+    "date": "2026-12-29",
+    "sanitized": true,
+    "device": "K90 v0.3.11 / iOS 26.6.2 / Rootless",
+    "account": "dedicated test Apple ID; credentials, DSID, UDID, serial and tokens omitted",
+    "package": "0.7.0-k90.0+mode1 (local Rootless test package)",
+    "results": {
+      "rootless_environment": "repaired; leftover RootHide store moved aside",
+      "irisin_app": "still browse-only; package installed through root CLI instead",
+      "apple_account_login": "success; account shown in Settings",
+      "app_store_purchase": "success",
+      "fairplay_auto_enroll": "success; 16-byte credentials present",
+      "fairplay_decrypt": "success; plaintext_verified for tested apps",
+      "install_chain": "success only with runtime installd/mobileactivationd AuthCompat injection",
+      "third_party_apps": [
+        "WeChat",
+        "Douyin",
+        "Doubao"
+      ],
+      "first_party_apple_support": "installed but crashes; receipt/FairPlay gap"
+    },
+    "runtime_injection": {
+      "method": "append AuthCompat.dylib installd mobileactivationd to kern.exec_inject via external sysctl",
+      "persistent": false,
+      "verified": [
+        "mobileactivationd",
+        "installd"
+      ],
+      "k90_control_sync_overwrites": true
+    }
+  }
 }

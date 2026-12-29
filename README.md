@@ -36,6 +36,7 @@
 - [纯插件路线（2026-12-29 更新）](docs/route-pure-plugin.md)
 - [K90 插件源码适配说明](packages/userland/k90as-auth/K90-PORTING.md)（GPL-3.0 fork of iAuth 0.7.0；已 CI 构建，未真机测试）
 - [K90 真机验证计划](docs/k90-device-test-plan.md)（待用户逐项确认，当前未执行）
+- [K90 真机验证记录（2026-12-29）](docs/k90-device-test-results-2026-12-29.md)（Apple 账户/App Store/FairPlay 已实测；安装钩子不持久、第一方 App 收据缺口）
 - [KSU 一键切 iOS 模块](tools/ksu-switch-ios/README.md)（安卓槽用 KernelSU 动作按钮切回 a 槽并重启）
 - [GitHub Actions 构建说明](docs/github-actions.md)
 - [Phase 0 总览](docs/phase0/README.md)
