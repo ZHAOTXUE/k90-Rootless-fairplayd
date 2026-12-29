@@ -21,7 +21,7 @@ git push -u origin main
 | job | runner | 内容 |
 |---|---|---|
 | `host-tests` | `ubuntu-latest` | 运行 `scripts/check-k90-plugin.py`、iAuth 的 jbroot/filter 测试、FairPlay 自充核心 7 组宿主测试（MbedTLS 3.6.2） |
-| `build-plugin` | `macos-15`（显式选最新 Xcode 26，iOS 26 SDK） | 打印 Xcode/iOS SDK，执行 `packages/userland/k90as-auth/build.sh`，上传 `.deb` artifact |
+| `build-plugin` | `macos-26`（默认 Xcode 26.6、iOS 26.5/26.6 SDK；`macos-15` 也验证过，但需显式选 `Xcode_26`） | 打印 Xcode/iOS SDK，执行 `packages/userland/k90as-auth/build.sh`，上传 `.deb` artifact |
 
 触发方式：push 到 `main`（命中 `packages/userland/k90as-auth/**` 或工作流文件），或在 Actions 页面选择 `Build K90 Apple Auth plugin (experimental)` → **Run workflow**。
 

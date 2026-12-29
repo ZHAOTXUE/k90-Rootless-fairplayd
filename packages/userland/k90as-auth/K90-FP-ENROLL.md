@@ -64,6 +64,9 @@ NX789J 的 `userland/redwood_anisetted.mm` 已有完整自动授权函数 `FairP
   1. 不注入 `installd` 时，`AppInstallInstallTask` 是否接受 `idroid-fairplayd` 的 IPA；
   2. 若不行，是否改用“安装后离线解密/重签”的 daemon 路径（社区 K90 插件声称“安装后自动离线解密”）；
   3. 是否能把所需校验通过 `appstored`/`AppStore` 侧钩子完成，而不是注入 `installd`。
+- **K90 已有证据支持“安装后重签”路线**：K90 基础系统用的是 `MiniAMFI`（trust cache 为空、无 Apple 签名策略，接受 ad-hoc 签名），且 [`tools/k90auto/install-ipa.py`](../../../../phase0/src/k90-top/tools/k90auto/install-ipa.py) 会先把 IPA 内所有 Mach-O 递归 ad-hoc 重签（保留原 entitlements 里的 App Group）再由 `trollstorehelper` 安装。若 App Store 先安装**原始加密包**（Apple 签名可被 `installd` 接受），再对已安装 bundle 调 `idroid-fairplayd` 解密、重新 ad-hoc 签名并刷新 LaunchServices，就无需注入 `installd`。
+  - 这条路线尚未实现；需要设备侧 Mach-O ad-hoc 签名器（可移植 `install-ipa.py` 的纯 Python 签名逻辑到 C/ObjC，或复用 rootless 中的 `ldid`/TrollStore 辅助工具），并验证安装后解密能否让已安装应用直接启动、以及能否通过 `LSApplicationWorkspace` 刷新图标。
+  - 如果采用该路线，K90 上应关闭 iAuth 的 `AppInstallDownloadTask` 预解密改写（否则会进入依赖 `installd` 的路径），保留下载/购买与账号/Store 适配；具体开关与回滚方案需在真机测试前确定。
 - `mobileactivationd` 同样被 K90 硬排除；Apple ID 登录/设置页若依赖激活态钩子，需要真机确认，再决定是否用替代注入。
 - 以上两点属于 K90 适配的核心风险，需在构建与真机测试阶段逐项解决。
 
