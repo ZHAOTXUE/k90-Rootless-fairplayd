@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "project": "k90-apple-services",
-  "generated_at": "2026-12-29T23:15:00+08:00",
+  "generated_at": "2026-12-29T23:30:00+08:00",
   "phase": "phase2-pure-plugin-device-tested",
   "status": "device-tested-partial",
   "route": "pure-plugin (primary); kernel boot image (optional fallback)",
@@ -126,7 +126,7 @@
     "hakios_fp": "not-started",
     "app_store_parity": "not-started",
     "apple_id": "device-tested",
-    "icloud_non_adp": "not-started",
+    "icloud_non_adp": "partial",
     "app_store": "partial",
     "apns": "not-started",
     "two_factor_self": "not-started"
@@ -154,7 +154,7 @@
     "host_build_reproduced": true,
     "device_boot_tested": true,
     "apple_id_tested": true,
-    "icloud_tested": false,
+    "icloud_tested": true,
     "apns_tested": false,
     "app_store_tested": true,
     "two_factor_tested": false,
@@ -164,7 +164,11 @@
     "install_chain_tested": true,
     "third_party_app_launch_tested": true,
     "first_party_app_launch_tested": false,
-    "runtime_install_hook_injection_tested": true
+    "runtime_install_hook_injection_tested": true,
+    "icloud_sync_tested": true,
+    "icloud_sync_works": false,
+    "apns_token_present": false,
+    "apns_push_tested": false
   },
   "build_environment": {
     "required": "macOS + Xcode (arm64e plugin/debs); kernel not required for pure plugin",
@@ -176,13 +180,14 @@
     "installd and mobileactivationd remain hard-denied by K90's tweak loader; they were injected only through a runtime kern.exec_inject group pointing directly at AuthCompat.dylib. This is not persistent: reboot or K90 Control sync removes it.",
     "K90 Control only syncs the tweak target list after its UI is opened; appstored/akd/accountsd started before that must be restarted. K90-managed helper daemons start at boot, but install hooks do not.",
     "First-party AppleSupport installs but crashes on launch after FairPlay decryption; receipt creation logs MZFairplay.frtoolFailure_message and the crash is a Swift assertion with executable-text triage. Tested third-party apps (WeChat/Douyin/Doubao) launch.",
-    "APNs, iCloud non-ADP and 2FA self-service remain untested.",
+    "The iCloud account page renders, but iCloud Drive and Notes did not sync with both toggles enabled; no iCloud Drive CloudDocs container was created. APNs has no token and is not implemented by iAuth, so CloudKit push/sync is not available.",
     "Irisin app still reports browse-only; the environment was installed and managed through its root CLI and helper daemons, not the app UI.",
     "A leftover RootHide .jbroot directory under Application conflicted with the Rootless store; K90 reported the directory as occupied and offered no archive action while jb was enabled. It was moved aside manually.",
     "The official 0.7.0-k90.2 package has not been built/installed; device tests used the local 0.7.0-k90.0+mode1 package.",
-    "GPL-3.0 plugin, Apple CDN assets, Apple ID 5-device limit, account risk and ToS/DRM review remain pending."
+    "GPL-3.0 plugin, Apple CDN assets, Apple ID 5-device limit, account risk and ToS/DRM review remain pending.",
+    "2FA self-service and Advanced Data Protection remain untested."
   ],
-  "notes": "Pure Rootless plugin route was device-tested on K90 v0.3.11 / iOS 26.6.2. Apple Account login, App Store free-app purchase, FairPlay enrollment/decryption, install and launch of WeChat, Douyin and Doubao were verified using a dedicated test Apple ID. The install chain required a user-authorized runtime injection of AuthCompat into installd and mobileactivationd; this is not persistent and is removed by reboot or K90 Control sync. Irisin app XPC remains browse-only and first-party AppleSupport crashes after install. APNs and iCloud parity are not tested. Do not treat this as general support for Apple services or as a public release.",
+  "notes": "Pure Rootless plugin route was device-tested on K90 v0.3.11 / iOS 26.6.2. Apple Account login, App Store free-app purchase, FairPlay enrollment/decryption, install and launch of WeChat, Douyin and Doubao were verified using a dedicated test Apple ID. The install chain required a user-authorized runtime injection of AuthCompat into installd and mobileactivationd; this is not persistent and is removed by reboot or K90 Control sync. Irisin app XPC remains browse-only and first-party AppleSupport crashes after install. APNs and iCloud parity are not tested. Do not treat this as general support for Apple services or as a public release. iCloud account page works but iCloud Drive/Notes sync failed with the service toggles enabled; APNs remains unimplemented and untested.",
   "device_test": {
     "date": "2026-12-29",
     "sanitized": true,
@@ -202,7 +207,10 @@
         "Douyin",
         "Doubao"
       ],
-      "first_party_apple_support": "installed but crashes; receipt/FairPlay gap"
+      "first_party_apple_support": "installed but crashes; receipt/FairPlay gap",
+      "icloud_account_page": "success",
+      "icloud_sync": "failed; iCloud Drive and Notes toggles on, but no iCloud Drive container and no Notes sync observed",
+      "apns": "no APNs token; push not tested"
     },
     "runtime_injection": {
       "method": "append AuthCompat.dylib installd mobileactivationd to kern.exec_inject via external sysctl",

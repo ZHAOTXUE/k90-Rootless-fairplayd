@@ -13,11 +13,12 @@
 - FairPlay 自注册（生成 16 字节凭证）、FairPlay 解密、安装；
 - 第三方 App 启动：**微信、抖音、豆包** 均可正常打开。
 
-**仍有缺口：**
+**仍未通过：**
 
+- iCloud 账户页可显示，但 iCloud 云盘/备忘录不同步；APNs 无 token、尚未实现；
 - `installd` / `mobileactivationd` 被 K90 硬排除，当前靠用户授权的**运行时** `kern.exec_inject` 直接注入 `AuthCompat` 才能完成安装；该注入不持久，重启或刷新 K90 控制会被删除；
 - Apple 自家 `AppleSupport` 安装后启动崩溃（Swift `_assertionFailure`，同时系统报 executable text 异常；收据生成日志有 `MZFairplay.frtoolFailure_message`）；
-- APNs、iCloud 非 ADP、2FA 自助流程尚未验证；
+- 2FA 自助流程尚未验证；
 - Irisin App 仍提示“仅可浏览”，包管理和安装改用了 Irisin root CLI/守护进程。
 
 ## 2. 环境修复
@@ -111,9 +112,21 @@ K90 的插件加载器硬排除 `installd` 与 `mobileactivationd`，而安装�
 - 只用测试 Apple ID；不要在主账号上重复尝试，避免 5 台设备授权上限和账号风控。
 - 不提交账号、验证码、token、DSID、UDID、序列号或完整网络日志。
 
-## 7. 后续
+## 7. iCloud / APNs 测试（2026-12-29 补测）
+
+- iCloud 账户页面可正常加载，账号信息正常显示；
+- 已打开「iCloud 云盘」和「使用 iCloud 的 App → 备忘录」，等待后：
+  - 「文件」中仍没有 iCloud 云盘；
+  - 备忘录没有同步；
+  - 本地只有 `FileProvider` 的 iCloudDrive 注册目录，没有创建 CloudDocs 同步容器；
+- APNs：没有有效 `publicAPSToken`；iAuth 0.7.0 不提供 APNs 身份/证书；K90 的 APNs 设计尚未接入；
+- `apsd` 已加载 AuthCompat，但缺少 token，CloudKit/Notes/Drive 推送与同步不可用。
+
+判断：iCloud **账户/设置页通过，云盘和备忘录同步不通过**；APNs 不是“还没测”，而是当前包没有实现，需单独做 APNs 方案后再测。
+
+## 8. 后续
 
 1. 研究把安装钩子的运行时注入做成**可重复、尽量自动**的启动流程，或向 K90 主线提交“安装阶段目标允许”改动；
 2. 排查第一方 App 的收据/StoreKit（`MZFairplay.frtoolFailure_message`）缺口；
-3. 验证 iCloud 非 ADP、2FA；
-4. 评估 APNs 方案（当前未启动）。
+3. 设计并接入 APNs 身份/证书，再验证 iCloud 云盘、备忘录和推送；
+4. 验证 2FA 自助与 ADP（当前不需要开 ADP）。
