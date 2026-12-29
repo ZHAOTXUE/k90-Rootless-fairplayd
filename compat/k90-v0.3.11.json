@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "project": "k90-apple-services",
-  "generated_at": "2026-12-30T06:10:00+08:00",
+  "generated_at": "2026-12-30T06:25:00+08:00",
   "phase": "phase2-apns-device-tested",
   "status": "device-tested-partial",
   "route": "pure-plugin (primary); kernel boot image (optional fallback)",
@@ -171,7 +171,8 @@
     "apns_push_tested": true,
     "apns_identity_minted": true,
     "apns_identity_loaded_apsd": true,
-    "apns_bark_push_received": true
+    "apns_bark_push_received": true,
+    "apns_hooks_reloaded_after_reboot": true
   },
   "build_environment": {
     "required": "macOS + Xcode (arm64e plugin/debs); kernel not required for pure plugin",
@@ -214,7 +215,8 @@
       "first_party_apple_support": "installed but crashes; receipt/FairPlay gap",
       "icloud_account_page": "success",
       "icloud_sync": "iCloud Drive and Notes still did not sync in the pre-APNs test; retest after APNs pending",
-      "apns": "identity minted in-device (Apple iPhone Device CA, 365d); apsd loaded p12 and 6 hooks; Bark push received"
+      "apns": "identity minted in-device (Apple iPhone Device CA, 365d); apsd loaded p12 and 6 hooks; Bark push received",
+      "reboot_recovery": "verified: K90 Control sync + install hook reapply + apsd/Apple daemon restart; APNs p12 and optional daemons persisted"
     },
     "runtime_injection": {
       "method": "append AuthCompat.dylib installd mobileactivationd to kern.exec_inject via external sysctl",

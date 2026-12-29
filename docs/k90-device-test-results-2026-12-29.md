@@ -106,10 +106,20 @@ K90 的插件加载器硬排除 `installd` 与 `mobileactivationd`，而安装�
 - 没有修改 K90 的 boot 镜像、内核或白名单文件；
 - 每次需要安装 App 时，必须重新追加该组并重启 `installd`/`mobileactivationd`（以及 K90 控制同步后重启 Apple 守护进程）。
 
-## 6. 当前操作纪律
+## 6. 重启后的恢复步骤（2026-12-30 实测）
 
-- 不要重启这台机器；若重启，先重新打开 K90 控制同步目标，再追加安装钩子、重启 `installd`/`mobileactivationd` 和 Apple 守护进程。
-- 不要为了 AppleSupport 去放开 `installd`/`mobileactivationd` 的硬白名单或刷写 boot/kernel；当前已有更安全的运行时注入路径。
+重启会清空运行时 `kern.exec_inject`；APNs 的 `apns_identity.p12` 与 K90 可选后台服务本身持久化。已实测的恢复流程：
+
+1. 打开一次 K90 控制（可由 USB `trollstorehelper open com.annibale.control` 触发），等待 `kern.exec_inject` 重新包含 `libannibale-tweaks.dylib`；
+2. 追加安装阶段组：`AuthCompat.dylib installd mobileactivationd`；
+3. 重启 `appstored`、`akd`、`accountsd`、`appleaccountd`、`amsaccountsd`、`identityservicesd`、`cloudd`、`apsd`、`cdpd`、`itunescloudd`，以及 `installd`/`mobileactivationd`（按需）；
+4. 核对日志：`apsd` 输出 `APNs loaded apns_identity.p12 ...` 与 `installed 6 apsd identity hook(s)`；`maps` 中 Apple 守护进程均含 `AuthCompat.dylib`；
+5. 此时 APNs 身份/推送、Apple 账户和 App Store 安装链恢复；iCloud 同步仍需 Stage 2。
+
+其他纪律：
+
+- K90 控制重新同步会覆盖第 2 步的临时组，安装前需要重新追加。
+- 不要为了 AppleSupport 去放开 `installd`/`mobileactivationd` 的硬白名单或刷写 boot/kernel。
 - 只用测试 Apple ID；不要在主账号上重复尝试，避免 5 台设备授权上限和账号风控。
 - 不提交账号、验证码、token、DSID、UDID、序列号或完整网络日志。
 
