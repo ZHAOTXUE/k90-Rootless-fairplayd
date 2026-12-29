@@ -2,13 +2,16 @@
 
 > 非官方、独立于 [iola1999/hackios-redmi-k90-annibale](https://github.com/iola1999/hackios-redmi-k90-annibale) 的可选扩展项目。目标是在 REDMI K90 的 HackiOS 上增加 Apple ID、iCloud、App Store 与 APNs 能力。
 >
-> **状态：Phase 0（源码审查与项目骨架）。当前没有可安装产物，也没有经过验证的构建；不要把本仓库内容当作可刷写镜像使用。**
+> **状态：Phase 0 源码审查完成；当前主路线为「纯 Rootless/Sileo 插件」，尚无经过验证的安装包。不要安装或刷写任何未经复核的产物。**
+
+> **2026-12-29 路线更新**：社区截图显示 K90 已有纯 `/var/jb` 插件（`K90 App Store 下载与解密` 0.7.0-k90.5，作者 xiaobai）实现 Apple ID 登录、App Store 下载和安装后离线解密，且声明不改内核与 root 只读卷；帖文致谢了 [tiann/iauth](https://github.com/tiann/iauth)。因此主路线改为**纯插件**（iAuth 类 Apple 服务包 + 端侧 FairPlay 凭证/离线解密），内核 `boot-ios.img` 路线降为可选备选。详见 [纯插件路线](docs/route-pure-plugin.md)。
 
 ## 1. 范围
 
 - 基线：REDMI K90 `annibale`，HackiOS `v0.3.11`，iOS 26.6.2（`23G90`）。
 - 参考实现：[GIT-LINCC/nx789j-hakios-ios26](https://github.com/GIT-LINCC/nx789j-hakios-ios26) 的零虚拟机 Apple 服务方案（FairPlay、Anisette/NAC、APNs、App Store 运行环境）。
-- 交付设想：一个**非官方 `boot-ios.img` 变体**（内核支持）+ 一组**Rootless/Sileo 包**（用户态，GPL 独立源码包）。
+- 参考插件：[tiann/iauth](https://github.com/tiann/iauth) 0.7.0（GPL-3.0，Rootless Sileo 包；Apple ID/iCloud/App Store/本地 Anisette/NAC/离线 FairPlay 解密；**不能自行生成 FairPlay 凭证**）。
+- 交付设想：**主路线**是 Rootless/Sileo 纯插件（GPL 独立源码包，不修改内核或 `boot_a`，不写 root 只读卷）；**备选**是非官方 `boot-ios.img` 变体（内核透明解密）+ Rootless 包。
 - 不改动 K90 主线仓库、不要求主线合入；每个 K90 版本单独适配、验证和发布。
 - 本阶段不刷手机、不写分区、不安装插件。
 
@@ -20,14 +23,17 @@
 | K90 内核 | `daf2267c416934b8ab435173d9bc92c19331e5e8` |
 | K90 用户态 | `5b29b509a979ef0568d2f70d51c73580ba8e8a07` |
 | NX789J 参考 | `64426ec1a394995c97f447dc77f98b1e6725e902`（2026-12-28） |
+| iauth 参考 | 0.7.0，`main`（2026-12-28 快照）；GPL-3.0；目标 iDroid iOS 27.2.1 |
+| 社区 K90 插件证据 | `K90 App Store 下载与解密` 0.7.0-k90.5（截图；作者 xiaobai；未见公开源码） |
 | iOS / XNU | iOS 26.6.2（`23G90`）/ XNU `12377.121.6` |
 
-完整的 tarball 哈希、获取日期和工具链约束见 [docs/phase0/01-baseline.md](docs/phase0/01-baseline.md)。
+完整的 tarball 哈希、获取日期和工具链约束见 [docs/phase0/01-baseline.md](docs/phase0/01-baseline.md)。iauth 审查见 [docs/route-pure-plugin.md](docs/route-pure-plugin.md)。
 
-**构建环境提醒**：K90 的内核与 arm64e 用户态需要 macOS + Xcode 构建；当前 Phase 0 主机是 Windows + WSL2，只能完成源码审查、文档和 Python 级组装。生成实际镜像前需要决定使用本机 Mac 还是云端 macOS CI。
+**构建环境提醒**：K90 内核与 arm64e 用户态都需要 macOS + Xcode；当前主机是 Windows + WSL2，不能编译内核或 arm64e 插件。纯插件路线**不再需要构建内核**，但仍需要 Xcode 才能自建 `.deb`；如果社区插件已经发布，安装本身不需要本地 Mac。内核路线保留为备选。
 
 ## 3. Phase 0 产物
 
+- [纯插件路线（2026-12-29 更新）](docs/route-pure-plugin.md)
 - [Phase 0 总览](docs/phase0/README.md)
 - [源码基线与环境](docs/phase0/01-baseline.md)
 - [组件对照与 K90 集成点](docs/phase0/02-component-map.md)
@@ -40,21 +46,21 @@
 
 ## 4. 关键结论
 
-1. **K90 已有可复用的底座，但缺少 Apple 服务内核与用户态核心。** K90 v0.3.11 已具备：`kern.exec_inject` 注入框架、`libannibale-tweaks.dylib` + ElleKit TweakInject 加载、持久化 Rootless/Sileo 前缀、`annibale_jb_daemons` 可选 LaunchDaemon 管理、S12 天气 `sapd` 的「Apple CDN 资产 + Unicorn」先例和 GPL 源码隔离流程。但 K90 没有 `/dev/hakios_fp`、App Store 沙盒/AMFI 对齐，也没有 NX789J 的 Anisette/NAC/APNs 用户态组件；官方支持表仍将 App Store/FairPlay 列为不支持。
+1. **K90 具备纯插件所需的底座，纯插件路线可行。** K90 v0.3.11 已有 `libannibale-tweaks.dylib` + ElleKit、Rootless/Sileo、`annibale_jb_daemons` 允许列表、Tweak 门控与安全模式；这些正好对应 iAuth 的 Rootless 包、TweakInject 与 LaunchDaemon 结构。K90 官方支持表仍将 App Store/FairPlay 列为不支持，但社区已经出现纯 `/var/jb` 插件实现 Apple ID 登录、App Store 下载和安装后离线解密，声明不改内核/root 只读卷。
 2. **NX789J 代码不能整体直接合入。** NX789J 用户态（`inject_store26.m` 约 1.6 万行、`redwood_*` 守护进程等）为 GPL-3.0-or-later，且深度耦合 23G90 私有框架；K90 内核为 APSL-2.0、用户态为 MIT。必须先做许可证隔离和模块拆分，不能链接进主线。
-3. **完整链路的最小内核依赖是 `/dev/hakios_fp` 与 App Store 运行环境对齐。** 纯越狱插件最多覆盖 Anisette/NAC/APNs 和部分注入；要让 App Store 原版加密应用运行，必须有非官方 boot 镜像中的内核支持。
-4. **K90 的两个具体注入冲突已经确定**：NX789J 需要向 `installd` 和 `mobileactivationd` 注入，而 K90 的插件加载器把这两个进程列入硬排除列表。需要决定：为它们走独立的 `etc/inject.conf` 注入路径、调整排除列表，或规避相关功能。
-5. **最大的工程前置条件是构建环境。** 当前主机没有 Mac/Xcode，不能编译内核或 arm64e 注入库；Phase 1 之前必须落实 macOS 构建方案。
-6. **合规与账号风险不可忽略。** FairPlay/App Store DRM、自动 Apple ID 授权、APNs 真实证书签发和 2FA 自充涉及 Apple 服务条款、账号风控与 5 台电脑授权上限。只用测试 Apple ID；不要把 Apple 二进制、凭据或带 token 的日志放进仓库。
+3. **路线已经分叉，不再是“必须内核”。** NX789J 的按页透明解密需要 `/dev/hakios_fp` 和 App Store 运行环境对齐，因此需要自定义 boot 镜像；纯插件走**安装后离线解密**（可能重签/重装），不需要内核，代价是磁盘应用不再是原始 Apple 签名，银行/更新/反作弊兼容性需要单独验证。当前主路线是纯插件，内核透明解密降为可选备选。
+4. **注入冲突有两组**：NX789J 的 `inject_fp26`/激活钩子需要 `installd`、`mobileactivationd`；`tiann/iauth` 的 `AuthCompat.plist` 也把这两个进程列为注入目标。K90 的 Tweak 加载器把两者硬排除。纯插件不能改 `etc/inject.conf`（那需要内核/启动镜像）；社区插件如何处理这两个目标（裁剪、替代注入或确实不需要）需要源码/deb 才能确认。
+5. **构建环境仍是前置条件。** 当前主机没有 Mac/Xcode，不能编译内核或 arm64e 插件/`.deb`；但纯插件路线不再需要构建内核。若社区已发布可用 deb，安装本身不需要本地 Mac；要自建/修改仍需 macOS 或 CI。
+6. **合规、账号与安全风险不可忽略。** iAuth 是 GPL-3.0；端侧 FairPlay 凭证生成/离线解密涉及 Apple DRM、服务条款、5 台电脑授权和账号风控；Apple ID、Anisette/NAC 令牌与 FairPlay 凭证都是高价值目标，只安装可信来源的包、只用测试 Apple ID、不把凭据/带 token 的日志放进仓库。
 
 ## 5. 建议顺序
 
-1. 先做内核支持变体（`/dev/hakios_fp` + App Store 运行环境对齐），保留官方 v0.3.11 镜像作回退；
-2. 再做 GPL 隔离的 Anisette/NAC 用户态守护进程，验证 Apple ID/iCloud 基础；
-3. 然后做 APNs 证书自签与 `apsd` 消费钩子；
-4. 最后做 FairPlay 自动授权、App Store 下载/解密钩子和完整链路；
-5. 2FA 自充和激活态相关部分单独评估。
+1. 拿到社区 K90 插件的源码/deb/Sileo 源并做静态审查；确认它是否基于 iAuth 0.7.0，以及如何处理 `installd`/`mobileactivationd`、FairPlay 凭证生成和离线解密。
+2. 若拿不到，fork `tiann/iauth` 0.7.0（GPL-3.0）做 K90 适配：iOS 26.6.2 私有 API、`/var/jb` 路径、包名/filter 裁剪、`annibale_jb_daemons` 允许列表。
+3. 接入端侧 FairPlay 凭证生成（参考 NX789J 的 `redwood_fp_enroll`/`appleseum` 或等价实现），供 `idroid-fairplayd` 离线解密使用；不放入内核。
+4. 逐项验证 Apple ID 登录/2FA/退登、iCloud 非 ADP、App Store 浏览/下载、离线解密启动以及银行/商业应用；最后再评估 APNs 与 2FA 自充。
+5. 内核透明解密路线仅作为“必须保留原始签名/密文”时的备选，暂不继续投入。没有 Mac 时只做源码/包结构/静态适配，不产出可安装包。
 
 ## 6. 致谢与许可
 
-本仓库目前只包含原创文档、骨架和许可证文本；**尚未复制任何第三方源代码**。设计与后续移植将参考 NX789J、K90、apple-auth、appleseum、iauth、iOSStore、Unicorn 等项目，署名与许可证映射见 [NOTICE.md](NOTICE.md)。本项目原创内容采用 MIT（见 [LICENSE](LICENSE)）；未来 GPL 用户态、APSL 内核补丁分别保留各自协议。
+本仓库目前只包含原创文档、骨架和许可证文本；**尚未复制任何第三方源代码**。设计与后续移植将参考 NX789J、K90、[tiann/iauth](https://github.com/tiann/iauth)、apple-auth、appleseum、iOSStore、Unicorn 等项目；社区 K90 插件 `0.7.0-k90.5`（作者 xiaobai）及社区帖文仅作为路线证据，未包含其代码。署名与许可证映射见 [NOTICE.md](NOTICE.md)。本项目原创内容采用 MIT（见 [LICENSE](LICENSE)）；未来 GPL 用户态、APSL 内核补丁分别保留各自协议。

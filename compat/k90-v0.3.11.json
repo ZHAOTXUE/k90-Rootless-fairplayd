@@ -4,6 +4,7 @@
   "generated_at": "2026-12-29T08:00:00+08:00",
   "phase": "phase0",
   "status": "research-only",
+  "route": "pure-plugin (primary); kernel boot image (optional fallback)",
   "k90": {
     "tag": "v0.3.11",
     "top_commit": "ba00e9b196d83e02baa6c55f9086a4153fb92d53",
@@ -20,6 +21,19 @@
     "snapshot": "2026-12-28",
     "k90_review_baseline": "ddd2fa2 (2026-12-26, v77/v78)"
   },
+  "iauth_reference": {
+    "repo": "tiann/iauth",
+    "commit": "9e2a1e3f65109132607d7872d89264aed7c1cbf9",
+    "release": "v0.7.0",
+    "license": "GPL-3.0",
+    "target": "iDroid iOS 27.2.1 (arm64 Android), rootless Sileo; not K90/iOS 26.6.2"
+  },
+  "community_plugin_evidence": {
+    "name": "K90 App Store 下载与解密",
+    "version": "0.7.0-k90.5",
+    "author": "xiaobai",
+    "status": "unverified social-post screenshot; source/package not obtained"
+  },
   "source_hashes": {
     "k90_top_tarball": "da0deaf78e3230b588649d107e8d5d72b3ac46bcbef5389aacc50307d811e82a",
     "k90_kernel_tarball": "3ff222419aabfbf4ee5b9e4ed8d07c19f92033bd9808af1292d73b637ea5d975",
@@ -33,6 +47,9 @@
     "gpl_source_packages": []
   },
   "features": {
+    "pure_plugin": "not-started",
+    "fairplay_self_enroll": "not-started",
+    "offline_fairplay_decrypt": "not-started",
     "hakios_fp": "not-started",
     "app_store_parity": "not-started",
     "apple_id": "not-started",
@@ -45,6 +62,8 @@
     "sources_pinned": true,
     "phase0_static_review": true,
     "license_inventory": true,
+    "iauth_source_reviewed": true,
+    "k90_community_plugin_verified": false,
     "host_build_reproduced": false,
     "device_boot_tested": false,
     "apple_id_tested": false,
@@ -54,17 +73,18 @@
     "two_factor_tested": false
   },
   "build_environment": {
-    "required": "macOS + Xcode (kernel, arm64e userland, signing)",
+    "required": "macOS + Xcode (arm64e plugin/debs); kernel not required for pure plugin",
     "current_host": "Windows + WSL2 Ubuntu",
     "xcode_available": false
   },
   "blockers": [
-    "macOS/Xcode build environment not yet available",
-    "kernel FairPlay core and App Store parity not ported or verified on K90",
-    "installd and mobileactivationd are K90 Tweak denylist targets; dedicated injection path undecided",
-    "fairplayd.H2 / FairPlayIOKit behavior on K90 not audited against NX789J bypass",
-    "GPL-3.0 userland, APSL-2.0 kernel and MPL-2.0 upstream isolation must be implemented before release",
-    "Apple CDN assets, Apple ID 5-device limit, account risk and ToS/DRM review pending"
+    "no macOS/Xcode build environment for arm64e plugin/debs; a released community deb would not need local Mac to install",
+    "community K90 plugin source/package not obtained; its internals and safety are unverified",
+    "tiann/iauth 0.7.0 targets iDroid iOS 27.2.1, not K90 iOS 26.6.2; private-API and package adaptation required",
+    "iauth AuthCompat.plist injects installd and mobileactivationd, both K90 Tweak denylist targets; pure-plugin workaround undecided",
+    "iauth cannot generate the 16-byte FairPlay credential; self-enroll/offline-decrypt component must be sourced and integrated",
+    "GPL-3.0 plugin, Apple CDN assets, Apple ID 5-device limit, account risk and ToS/DRM review pending",
+    "kernel FairPlay/App Store parity remains an optional fallback, not required for the primary pure-plugin route"
   ],
-  "notes": "Phase 0 only; no installable artifacts. Do not deploy, flash, or treat this entry as support for Apple services."
+  "notes": "Phase 0 research only; no installable artifacts. Pure plugin route is primary; kernel boot image route is optional fallback. Do not deploy, flash, or treat this entry as support for Apple services."
 }

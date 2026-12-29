@@ -1,5 +1,7 @@
 # Phase 0 总览
 
+> **2026-12-29 路线更新**：社区截图显示 K90 已有纯 `/var/jb` 插件（`K90 App Store 下载与解密` 0.7.0-k90.5，作者 xiaobai）实现 Apple ID 登录、App Store 下载和安装后离线解密，声明不改内核与 root 只读卷；帖文致谢 [tiann/iauth](https://github.com/tiann/iauth)。因此本页下面关于「必须内核」的判断只适用于 NX789J 的按页透明解密方案；当前主路线已改为**纯插件 + 离线解密**，内核 boot 镜像降为可选备选。详见 [纯插件路线](../route-pure-plugin.md)。
+
 Phase 0 的目标不是做出可刷写的镜像，而是把「独立项目是否值得做、能做哪些、需要什么边界」变成可复核的事实。
 
 ## 1. 方法
@@ -11,12 +13,12 @@ Phase 0 的目标不是做出可刷写的镜像，而是把「独立项目是否
 
 ## 2. 结论摘要
 
-1. **完整 Apple ID / iCloud / App Store 链路不能只做成越狱插件。** K90 v0.3.11 已有 Rootless/Sileo、`libannibale-tweaks.dylib` + ElleKit、可选 `/var/jb/Library/LaunchDaemons` 管理器和 `kern.exec_inject`，用户态钩子、Anisette/NAC/APNs 守护进程有落地基础；但 App Store 原版加密应用的运行需要内核 `/dev/hakios_fp`（FairPlay 按页解密）和 App Store 运行环境对齐，这两项只能通过非官方 boot 镜像提供。
+1. **纯插件路线可行，且已有 K90 社区案例。** K90 v0.3.11 已有 Rootless/Sileo、`libannibale-tweaks.dylib` + ElleKit、`annibale_jb_daemons` 允许列表与安全模式；社区插件 `K90 App Store 下载与解密` 0.7.0-k90.5 展示了纯 `/var/jb` 环境下的 Apple ID 登录、App Store 下载和安装后离线解密，并声明不改内核/root 只读卷。内核 `/dev/hakios_fp` 只对 NX789J 的**按页透明解密**路线必需，不再是所有 Apple 服务方案的前提。
 2. **NX789J 不能整体合入。** 其用户态核心为 GPL-3.0-or-later 且高度集中在 `inject_store26.m`（约 1.6 万行）；K90 内核是 APSL-2.0、用户态 MIT。需要拆成独立 GPL 进程/源码包，并保留 NX789J/K90 署名。
 3. **K90 有现成但未连通的零件。** `inject_store.c`、`inject_store_storefront.inc` 与 `inject_fairplay.c` 目前是 App Store 卡在 LOADING 及 `fairplayd.H2` 的诊断代码；S12 天气 `sapd` 已经走通「按需从 Apple CDN 获取资产 + Unicorn + GPL-2.0 源码包」的流程，可直接作为 APNs/NAC 守护进程的工程模板。
-4. **两个确定的注入冲突**：NX789J 需要注入 `installd`（FairPlay 安装路径）和 `mobileactivationd`（激活状态钩子）；K90 的插件硬排除列表把这两个进程排除。需要选择「独立 `etc/inject.conf` 注入专用库」或调整策略，不能仅靠普通 TweakInject 包解决。
-5. **最大的前置约束是 macOS/Xcode。** K90 的内核与 arm64e 用户态不能用当前 Windows/WSL2 主机编译；需要 Mac 或云端 macOS CI。Phase 1 之前必须落实构建环境，否则只能停留在源码评审。
-6. **合规/账号风险是项目级前提。** 完整链路包含 FairPlay DRM、Apple ID 自动授权、APNs 真实证书签发和 2FA 自充；建议只用测试 Apple ID，不把 Apple 二进制/凭据/带 token 的日志放进仓库，不把未经许可的构建公开发布。
+4. **注入冲突不止 NX789J 有**：NX789J 需要注入 `installd`（FairPlay 安装路径）和 `mobileactivationd`（激活状态钩子）；`tiann/iauth` 的 `AuthCompat.plist` 也把这两个进程列为目标。K90 的插件硬排除列表把这两个进程排除。纯插件不能改 `etc/inject.conf`（那需要内核/启动镜像），必须裁剪目标或找到替代注入；社区插件的具体做法需要源码/deb 确认。
+5. **构建环境仍是自建前置条件。** 当前 Windows/WSL2 主机没有 Xcode，不能编译内核或 arm64e 插件/`.deb`；纯插件不再需要构建内核，但自建/修改仍需 Mac 或 CI。若社区已发布可用 deb，安装本身不需要本地 Mac。
+6. **合规、账号与安全风险是项目级前提。** 完整链路包含 FairPlay DRM、Apple ID 自动授权、APNs 真实证书签发和 2FA 自充；插件还接触 Apple ID 密码/2FA、Anisette/NAC 令牌和 FairPlay 凭证。建议只用测试 Apple ID、只安装可信来源的包、不把凭据/带 token 的日志放进仓库，不把未经许可的构建公开发布。
 
 ## 3. Phase 0 已交付
 
@@ -29,10 +31,11 @@ Phase 0 的目标不是做出可刷写的镜像，而是把「独立项目是否
 
 ## 4. Phase 0 未完成 / 未验证
 
-- 没有编译任何内核或用户态产物；没有构建可刷写的 `boot-ios.img` 变体。
-- 没有在 K90 上运行 NX789J 的 FairPlay/NAC/APNs 代码。
+- 没有编译任何内核或用户态产物；没有构建可刷写的 `boot-ios.img` 变体，也没有构建/测试纯插件包。
+- 没有在 K90 上运行 NX789J 的 FairPlay/NAC/APNs 代码，也没有安装社区 K90 插件；社区插件的源码/deb 尚未取得。
 - NX789J 最新的免 SEP 自充 2FA（`main` 在 12-26 之后的提交）超出 K90 12-27 评审覆盖范围，尚未做安全/可达性复核。
-- K90 上 `installd`、`mobileactivationd` 的专用注入是否可行、是否会影响系统稳定性，需要真机验证。
+- K90 上 `installd`、`mobileactivationd` 的专用注入是否可行、是否会影响系统稳定性，需要真机验证；纯插件路线下如何避开这两个硬排除目标尚未确认。
+- `tiann/iauth` 0.7.0 是 iDroid/iOS 27.2.1 的包，适配 K90/iOS 26.6.2 的私有 API 差异尚未验证；iauth 本身不能生成 FairPlay 凭证。
 - 未确定测试 Apple ID、Mac/Xcode 构建资源和是否公开项目。
 
 ## 5. 阅读顺序

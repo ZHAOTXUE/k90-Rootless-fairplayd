@@ -12,7 +12,7 @@ K90 Apple Services 是非官方独立研究项目，与 Apple Inc.、Xiaomi / RE
 | [iola1999/hackios-redmi-k90-annibale](https://github.com/iola1999/hackios-redmi-k90-annibale) | K90 基线、注入框架、Rootless/Tweak/LaunchDaemon 机制、S12 `sapd` 先例、K90 专项评审 | 顶层/用户态：MIT；内核：APSL-2.0 |
 | [apple-auth/apple-auth](https://github.com/apple-auth/apple-auth) | 纯软件 Anisette/ADI | MIT |
 | [hyperion-cs/appleseum](https://github.com/hyperion-cs/appleseum) | FairPlay type-2 机器授权、keybag/SC Info 解包协议与常量 | Apache-2.0 |
-| [tiann/iauth](https://github.com/tiann/iauth) | 端侧 NAC 守护进程架构与设置页退登兼容 | GPL-3.0-or-later |
+| [tiann/iauth](https://github.com/tiann/iauth) | Apple ID/iCloud/App Store Rootless 插件框架、本地 Anisette（KBSYNC/SAP-200）、NAC、离线 FairPlay 解密与设置页退登；本项目纯插件路线的主要参考（v0.7.0，GPL-3.0） | GPL-3.0-or-later |
 | [WindySha/iOSStore](https://github.com/WindySha/iOSStore) | HTTP Range/AEA/APFS/dyld 缓存抽取与 Mach-O shim | MIT |
 | [unicorn-engine/unicorn](https://github.com/unicorn-engine/unicorn) | 端侧 arm64 模拟执行 NAC/APNs 签名器 | GPL-2.0-or-later |
 | MbedTLS | FairPlay 自动授权中的密码学原语（NX789J 使用） | Apache-2.0（以实际引入版本的许可证为准） |
@@ -32,7 +32,7 @@ K90 Apple Services 是非官方独立研究项目，与 Apple Inc.、Xiaomi / RE
 
 ## 移植署名
 
-后续复制或改写 NX789J 的代码/设计时，保留每个文件的 `SPDX-License-Identifier`、版权行与 `Upstream:` 链接，并在 README 中致谢 [GIT-LINCC/nx789j-hakios-ios26](https://github.com/GIT-LINCC/nx789j-hakios-ios26) 与 [iola1999/hackios-redmi-k90-annibale](https://github.com/iola1999/hackios-redmi-k90-annibale)。NX789J 的 [NOTICE](https://github.com/GIT-LINCC/nx789j-hakios-ios26/blob/main/NOTICE) 给出了详细的分层许可与致谢要求。
+后续复制或改写 NX789J、iauth 的代码/设计时，保留每个文件的 `SPDX-License-Identifier`、版权行与 `Upstream:` 链接，并在 README 中致谢 [GIT-LINCC/nx789j-hakios-ios26](https://github.com/GIT-LINCC/nx789j-hakios-ios26)、[iola1999/hackios-redmi-k90-annibale](https://github.com/iola1999/hackios-redmi-k90-annibale) 与 [tiann/iauth](https://github.com/tiann/iauth)（weishu）。社区 K90 插件 `K90 App Store 下载与解密` 0.7.0-k90.5（作者 xiaobai）及社区帖文仅作为路线证据，未复制其代码。NX789J 的 [NOTICE](https://github.com/GIT-LINCC/nx789j-hakios-ios26/blob/main/NOTICE) 给出了详细的分层许可与致谢要求。
 
 ## Apple 服务与二进制
 

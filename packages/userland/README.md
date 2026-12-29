@@ -1,5 +1,7 @@
 # 用户态包目录
 
+> **2026-12-29 路线更新**：当前主路线是纯 Rootless/Sileo 插件（不需要内核改造），参考 [tiann/iauth](https://github.com/tiann/iauth) 0.7.0 的包结构，并补充端侧 FairPlay 凭证生成与离线解密。下表原 NX789J 派生的包规划保留为备选；纯插件包规划见 [docs/route-pure-plugin.md](../../docs/route-pure-plugin.md)。
+
 **Phase 0：此目录尚无 `.deb`、源码或构建产物。** 这里只定义将来的 GPL 用户态包结构。
 
 ## 计划包

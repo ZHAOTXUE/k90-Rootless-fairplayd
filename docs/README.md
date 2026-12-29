@@ -1,5 +1,6 @@
 # 文档索引
 
+- [纯插件路线（2026-12-29 更新）](route-pure-plugin.md)
 - [Phase 0 总览](phase0/README.md)
   - [01 源码基线与构建环境](phase0/01-baseline.md)
   - [02 组件对照与 K90 集成点](phase0/02-component-map.md)

@@ -12,6 +12,7 @@ Phase 0 以 2026-12-29 的源码为准，所有结论都对应下表中的 commi
 | TrollStore | `a9c3daf68c9b353ed3d8ff08c7750c3d5d431679` | 本轮不涉及 |
 | iOS / XNU | iOS 26.6.2（`23G90`）/ XNU `12377.121.6` | 与 NX789J 参考相同 |
 | NX789J 参考 | `64426ec1a394995c97f447dc77f98b1e6725e902`（`main`，2026-12-28） | 比 K90 12-27 评审的 `ddd2fa2` 更新；包含 2FA 等后续提交 |
+| iauth 参考 | 提交 `9e2a1e3f65109132607d7872d89264aed7c1cbf9`，release `v0.7.0`（2026-12-28），GPL-3.0 | 纯插件路线的参考包；目标 iDroid/iOS 27.2.1，不是 K90 现成包 |
 
 K90 `v0.3.11` 的 `manifest.json` 记录了上述 K90 commit；NX789J 的 `README.md`/`NOTICE` 说明了分层许可证与 AI 辅助文档的局限。
 
