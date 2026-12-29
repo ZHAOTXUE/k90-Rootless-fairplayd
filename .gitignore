@@ -15,10 +15,11 @@ dist/
 *.cred
 *.log
 
-# Local source checkouts and device data
+# Local source checkouts and device data (root-level only;
+# packages/userland/k90as-auth/src is part of this project)
 third_party/
 upstream/
-src/
+/src/
 *.raw
 *.bin
 
