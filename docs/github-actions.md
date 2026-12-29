@@ -34,6 +34,15 @@ out/dev.k90as.appleauth_0.7.0-k90.0_iphoneos-arm64e.deb   # RootHide（备用）
 
 **这些是未验证的实验产物**：没有在 K90 上安装或测试；不要直接当可用的 Apple 服务插件。
 
+## 3.1 首轮构建结果
+
+- 运行：[run 52437284507](https://github.com/ZHAOTXUE/k90-Rootless-fairplayd/actions/runs/52437284507)，提交 `c8da303`。
+- `macos-15` runner 默认 Xcode 16.4，没有 iOS 26 SDK；工作流会显式选择最新的 `Xcode_26*.app`（本次为 Xcode 26.x）。
+- `host-tests`：成功（静态检查、iAuth jbroot/filter 测试、FairPlay 自充核心 7 组宿主测试）。
+- `build-plugin`：成功（编译、打包、上传 `k90as-auth-debs`，artifact 大小 4,979,330 字节）。
+- 构建产物**尚未下载核对 SHA-256，未安装到 K90**；不构成功能可用证明。
+- 成功构建后，工作流还会把 `.deb`、`build.log`、`BUILD-INFO.txt` 和 `SHA256SUMS` 推到 `ci-artifacts` 分支（无需 GitHub 登录即可用 git 获取）：`git fetch origin ci-artifacts`。失败时则把 `build.log` 推到 `ci-logs` 分支。
+
 ## 4. 首次构建常见失败
 
 - runner 的 `macos-latest` 没有 iOS 26 SDK：看 `Show Xcode and iOS SDK` 步骤的 `xcrun --sdk iphoneos --show-sdk-version`；

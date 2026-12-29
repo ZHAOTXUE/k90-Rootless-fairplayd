@@ -79,6 +79,29 @@ jobs:
           path: packages/userland/k90as-auth/out/*.deb
           if-no-files-found: error
 
+      # Public-repo artifact mirror: artifact download requires a GitHub login, so on success
+      # also publish the debs + hashes to a separate branch for unauthenticated inspection.
+      - name: Publish debs to ci-artifacts branch
+        if: success()
+        run: |
+          set -eux
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -B ci-artifacts
+          mkdir -p ci-artifacts
+          cp packages/userland/k90as-auth/out/*.deb ci-artifacts/
+          cp "$GITHUB_WORKSPACE/build.log" ci-artifacts/build.log
+          (cd ci-artifacts && sha256sum *.deb > SHA256SUMS)
+          {
+            echo "run=${GITHUB_RUN_ID}"
+            echo "commit=${GITHUB_SHA}"
+            xcodebuild -version
+            xcrun --sdk iphoneos --show-sdk-version
+          } > ci-artifacts/BUILD-INFO.txt
+          git add -f ci-artifacts
+          git commit -m "ci: artifacts for run ${GITHUB_RUN_ID}"
+          git push --force origin ci-artifacts
+
       # Public-repo debugging: publish the build log to a separate branch so it can be
       # inspected without repo-admin log access. This branch holds no credentials.
       - name: Publish failure log to ci-logs branch

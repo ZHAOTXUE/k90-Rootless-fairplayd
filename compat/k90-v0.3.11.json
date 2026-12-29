@@ -1,10 +1,23 @@
 {
   "schema_version": 1,
   "project": "k90-apple-services",
-  "generated_at": "2026-12-29T09:20:00+08:00",
-  "phase": "phase1-pure-plugin-port",
-  "status": "port-in-progress",
+  "generated_at": "2026-12-29T11:15:00+08:00",
+  "phase": "phase1-pure-plugin-built",
+  "status": "built-not-tested",
   "route": "pure-plugin (primary); kernel boot image (optional fallback)",
+  "build": {
+    "workflow_run": "52437284507",
+    "workflow_url": "https://github.com/ZHAOTXUE/k90-Rootless-fairplayd/actions/runs/52437284507",
+    "commit": "c8da303",
+    "runner": "macos-15",
+    "xcode": "newest Xcode_26 on runner (26.x)",
+    "host_tests": "success",
+    "plugin_build": "success",
+    "artifact_name": "k90as-auth-debs",
+    "artifact_bytes": 4979330,
+    "artifact_downloaded": false,
+    "deb_sha256": null
+  },
   "plugin_source": {
     "path": "packages/userland/k90as-auth",
     "upstream": "tiann/iauth",
@@ -58,8 +71,8 @@
     "gpl_source_packages": []
   },
   "features": {
-    "pure_plugin": "port-in-progress",
-    "fairplay_self_enroll": "core-ported-host-tested",
+    "pure_plugin": "built-not-tested",
+    "fairplay_self_enroll": "source-built-not-tested",
     "offline_fairplay_decrypt": "upstream-import-required",
     "hakios_fp": "not-started",
     "app_store_parity": "not-started",
@@ -81,8 +94,8 @@
     "fp_enroll_core_linked_into_anisetted": true,
     "fp_enroll_endpoint_in_source": true,
     "fp_enroll_authcompat_trigger_in_source": true,
-    "fp_enroll_daemon_integrated": false,
-    "k90_plugin_built": false,
+    "fp_enroll_daemon_integrated": true,
+    "k90_plugin_built": true,
     "k90_plugin_installed": false,
     "k90_community_plugin_verified": false,
     "host_build_reproduced": false,
@@ -99,7 +112,7 @@
     "xcode_available": false
   },
   "blockers": [
-    "no macOS/Xcode build environment for arm64e plugin/debs; a released community deb would not need local Mac to install",
+    "macOS/Xcode build environment: resolved via GitHub Actions on macos-15 with Xcode 26 (run 52437284507)",
     "K90 fork is based on iAuth v0.7.0 for iDroid/iOS 27.2.1 and has not been compiled or tested against iOS 26.6.2",
     "installd and mobileactivationd were removed from the K90 Tweak filter because K90 hard-denies them; Apple ID/App Store may still need equivalent hooks",
     "iauth cannot generate the 16-byte FairPlay credential; NX789J fp_enroll core, anisetted auto_enroll endpoint and AuthCompat trigger are in source, but not compiled or live-tested",

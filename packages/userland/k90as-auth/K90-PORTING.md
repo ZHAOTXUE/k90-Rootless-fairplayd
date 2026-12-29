@@ -48,9 +48,9 @@ out/dev.k90as.appleauth_0.7.0-k90.0_iphoneos-arm64.deb    # Rootless (/var/jb)
 out/dev.k90as.appleauth_0.7.0-k90.0_iphoneos-arm64e.deb   # RootHide
 ```
 
-K90 使用 **Rootless** 时选 `iphoneos-arm64` 包。当前没有 Mac，本步骤尚未在本项目执行；也没有 CI 产物。
+K90 使用 **Rootless** 时选 `iphoneos-arm64` 包。**首轮 CI 构建已成功**：[run 52437284507](https://github.com/ZHAOTXUE/k90-Rootless-fairplayd/actions/runs/52437284507)（`macos-15`，显式选择 Xcode 26；host-tests 与插件构建均成功；artifact `k90as-auth-debs`，4,979,330 字节）。artifact 尚未下载/核对哈希，也尚未安装到 K90。
 
-仓库根目录提供了一份**未经运行验证**的 GitHub Actions 工作流 [`.github/workflows/build-k90-plugin.yml`](../../../.github/workflows/build-k90-plugin.yml)。如果后续能把仓库放到 GitHub，可用 `macos-latest` runner 尝试构建；runner 必须带 Xcode 与 iOS 26 SDK。K90 官方文档明确 iAuth 不在 K90 支持范围内，因此 CI 即使构建成功也不代表功能可用。
+仓库根目录的工作流 [`.github/workflows/build-k90-plugin.yml`](../../../.github/workflows/build-k90-plugin.yml) 会在公开仓库的 macOS runner 上构建；失败时把 `build.log` 推到 `ci-logs` 分支。K90 官方文档明确 iAuth 不在 K90 支持范围内，因此 CI 构建成功不代表功能可用。
 
 本地可先运行不依赖 Xcode 的静态检查（当前已通过）：
 
@@ -89,7 +89,7 @@ iAuth `idroid-fairplayd` 不能自行生成 16 字节 FairPlay 凭证：它只�
 - 已从 NX789J（commit `64426ec1`）移植 `redwood_fp_enroll.{h,cpp}`、`redwood_fp_enroll_assets.h` 到 [`src/fp_enroll/`](src/fp_enroll/)，保留 GPL-3.0 头和 appleseum 署名；并已加入 `idroid-anisetted` 的编译/链接行。
 - 已在 `idroid-anisetted.mm` 增加 `POST /v1/fairplay/auto_enroll`（调用 Apple `commerce/machine/authorize`、解 keybag、把 16 字节 credential 经回环 HTTP 导入 `idroid-fairplayd`），并在 `auth_compat.mm` 的 `appstored` buy 请求捕获处异步触发；已加入 5 台授权上限标记与已有 credential 跳过逻辑。
 - 已在 Linux 宿主上跑通 `tests/test_fp_enroll_host.py` 的 7 组 ASan/UBSan 测试（32 个 kbsync 向量、keybag 派生、SIDB、端到端合成授权、篡改拒绝），需要 MbedTLS 3.6.2。
-- **尚未完成/未验证**：上述端点与触发代码尚未在 macOS/Xcode 编译（当前 CI 首先卡在 xargs/MbedTLS include，已修），也未在 K90 真机上试过；`idroid-fairplayd` 仍依赖 `installd` 钩子/安装后解密路径（见 5.2 与 K90-FP-ENROLL §5），所以不能认为“自充 + 离线解密”已闭环。完整接口设计见 [K90-FP-ENROLL.md](K90-FP-ENROLL.md)。
+- **尚未完成/未验证**：上述端点与触发代码已在 `macos-15`/Xcode 26 的 CI 中**编译通过**，但未在 K90 真机上试过；`idroid-fairplayd` 仍依赖 `installd` 钩子/安装后解密路径（见 5.2 与 K90-FP-ENROLL §5），所以不能认为“自充 + 离线解密”已闭环。完整接口设计见 [K90-FP-ENROLL.md](K90-FP-ENROLL.md)。
 - 另一个未验证点：iAuth 的 `idroid-fairplayd` 依赖 `installd` 钩子接受解密后二进制，而 K90 硬排除 `installd`；即使凭证能生成，安装链可能仍需改为“安装后离线解密/重签”路径（见 5.2 与 K90-FP-ENROLL §5）。
 
 ### 5.2 注入目标缺失

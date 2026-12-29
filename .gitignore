@@ -2,6 +2,7 @@
 work/
 build/
 out/
+ci-artifacts/
 dist/
 *.img
 *.img.gz
