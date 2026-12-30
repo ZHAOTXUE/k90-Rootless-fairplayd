@@ -1,21 +1,22 @@
-Package: dev.k90as.appleauth
-Name: K90 Apple Auth
-Version: 0.7.0-k90.6
+Package: com.annibale.appleauth
+Name: HackiOS Apple Auth（K90）+ APNs/iCloud
+Version: 0.7.0-k90.3.k90as.1
 Architecture: iphoneos-arm64
 Depends: ellekit (>= 1.2)
-Conflicts: dev.idroid.ext.appleauth
-Replaces: dev.idroid.ext.appleauth
+Conflicts: dev.k90as.appleauth, dev.idroid.ext.appleauth
+Replaces: dev.k90as.appleauth, dev.idroid.ext.appleauth
 Maintainer: K90 Apple Services contributors <noreply@example.invalid>
-Author: K90 Apple Services contributors; original iAuth by weishu (tiann/iauth)
+Author: weishu; K90 Apple Services fork
 Original-Author: weishu
 Section: System
-Homepage: https://github.com/tiann/iauth
-Description: K90 pure Rootless Apple Account / App Store / APNs plugin (GPL-3.0 fork of iAuth 0.7.0).
- UNOFFICIAL experimental port. Targets REDMI K90 HackiOS (iOS 26.6.2, /var/jb
- Rootless). Provides local Anisette/KBSYNC/SAP-200 and NAC services, App Store
- purchase/download and AuthKit/iCloud hooks, an offline FairPlay decrypt
- daemon, and on-device APNs identity minting with apsd client-identity hooks.
- This fork removes K90-denylisted hook targets (installd, mobileactivationd) and
- adds on-device FairPlay credential self-enrollment in idroid-anisetted.
- Requires ElleKit, K90 Rootless and tweak injection enabled. Use a test
- Apple Account only.
+Homepage: https://github.com/ZHAOTXUE/k90-Rootless-fairplayd
+Description: HackiOS Apple Auth for REDMI K90 (upstream 0.7.0-k90.3 + APNs/iCloud fork).
+ Based on iola1999/hackios-redmi-k90-iauth 0.7.0-k90.3 (K90 annibale v0.3.13)
+ and the iAuth 0.7.0 GPL baseline. Keeps the upstream Apple Account, App Store,
+ FairPlay and K90 Control integration, and adds features upstream does not ship:
+ on-device APNs client identity minting with apsd hooks; iCloud Stage 2 process
+ coverage (PCS/sbd, CloudDocs FileProvider, cloudd alignment) and bird account
+ notifications; and on-device FairPlay credential self-enrollment. Uses the
+ upstream-compatible com.annibale.appleauth package name and daemon labels.
+ Requires K90 annibale v0.3.13+ for the conditional installd/mobileactivationd
+ tweak exception. Use a test Apple Account only.

@@ -1,0 +1,13 @@
+#!/bin/sh
+# Keep K90 Control's compatibility-package status in sync with the upstream
+# 0.7.0-k90.3 manifest it reads (the installed Debian version carries the
+# k90as fork suffix, while the control page's manifest is 0.7.0-k90.3).
+set -e
+
+DB_DIR="/var/jb/var/db/annibale-appleauth"
+mkdir -p "$DB_DIR"
+printf '%s\n' "0.7.0-k90.3" > "$DB_DIR/version"
+chmod 0644 "$DB_DIR/version"
+printf '%s\n' "0.7.0-k90.3.k90as.1" > "$DB_DIR/k90as-version" 2>/dev/null || true
+chmod 0644 "$DB_DIR/k90as-version" 2>/dev/null || true
+exit 0

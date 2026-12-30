@@ -5,11 +5,11 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>zh_CN</string>
 	<key>CFBundleDisplayName</key>
-	<string>K90 Apple Auth</string>
+	<string>iAuth</string>
 	<key>CFBundleExecutable</key>
 	<string>AppleAuthImporter</string>
 	<key>CFBundleIdentifier</key>
-	<string>dev.k90as.appleauth.importer</string>
+	<string>com.annibale.appleauth.importer</string>
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
 	<key>CFBundleName</key>
@@ -62,10 +62,10 @@
 	<array>
 		<dict>
 			<key>CFBundleURLName</key>
-			<string>dev.idroid.ext.appleauth.importer</string>
+			<string>com.annibale.appleauth.importer</string>
 			<key>CFBundleURLSchemes</key>
 			<array>
-				<string>idroidappleauth</string>
+				<string>com.annibale.appleauth.fpauth</string>
 			</array>
 		</dict>
 	</array>
@@ -73,7 +73,7 @@
 	<array>
 		<dict>
 			<key>UTTypeIdentifier</key>
-			<string>dev.idroid.ext.appleauth.fpauth</string>
+			<string>com.annibale.appleauth.fpauth</string>
 			<key>UTTypeDescription</key>
 			<string>iDroid FairPlay Authorization</string>
 			<key>UTTypeConformsTo</key>
@@ -100,7 +100,7 @@
 			<string>Owner</string>
 			<key>LSItemContentTypes</key>
 			<array>
-				<string>dev.idroid.ext.appleauth.fpauth</string>
+				<string>com.annibale.appleauth.fpauth</string>
 			</array>
 		</dict>
 	</array>

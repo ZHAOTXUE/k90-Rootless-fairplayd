@@ -1,0 +1,7 @@
+#!/bin/sh
+# The APNs p12 and per-device state are intentionally kept unless the user
+# explicitly removes them; only the K90 Control status marker is cleared.
+set -e
+rm -f /var/jb/var/db/annibale-appleauth/version
+rm -f /var/jb/var/db/annibale-appleauth/k90as-version
+exit 0

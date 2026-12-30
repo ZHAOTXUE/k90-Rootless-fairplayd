@@ -4,10 +4,6 @@
 <dict>
 	<key>Filter</key>
 	<dict>
-		<!-- K90 libannibale-tweaks defaults to AND across Bundles/Executables/Classes;
-		     use Mode=Any so a process matching either a bundle id or an executable name loads. -->
-		<key>Mode</key>
-		<string>Any</string>
 		<key>Bundles</key>
 		<array>
 			<string>com.apple.Preferences</string>
@@ -26,6 +22,7 @@
 			<string>Music</string>
 			<string>MobileStore</string>
 			<string>PurpleBuddy</string>
+			<string>Setup</string>
 			<string>akd</string>
 			<string>accountsd</string>
 			<string>appleaccountd</string>
@@ -46,8 +43,9 @@
 			<string>ind</string>
 			<string>identityservicesd</string>
 			<string>familycircled</string>
-			<!-- K90: removed mobileactivationd and installd (hard-denied by libannibale-tweaks) -->
+			<string>mobileactivationd</string>
 			<string>appstored</string>
+			<string>installd</string>
 			<string>amsaccountsd</string>
 			<string>itunesstored</string>
 			<string>amsengagementd</string>
@@ -56,6 +54,8 @@
 			<string>weatherd</string>
 			<string>WeatherWidget</string>
 		</array>
+		<key>Mode</key>
+		<string>Any</string>
 	</dict>
 </dict>
 </plist>
