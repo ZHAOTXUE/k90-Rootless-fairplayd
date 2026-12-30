@@ -16,11 +16,11 @@ K90 Rootless 插件安装包（REDMI K90 / annibale v0.3.11 / iOS 26.6.2）。
 ## 安装
 
 1. 仅使用测试 Apple ID；
-2. 将 `.deb` 和 `k90as-setup.sh` 放到 `/private/var/tmp/k90as-release/`；
-3. root shell：`/var/jb/usr/bin/irisin-cli install --yes /private/var/tmp/k90as-release/dev.k90as.appleauth_0.7.0-k90.6_iphoneos-arm64.deb`；
+2. 将 `.deb` 和 `k90as-setup.sh` 放到持久目录 `/var/jb/usr/local/share/k90as/`（不要放 `/private/var/tmp`，重启会清空）；
+3. root shell：`/var/jb/usr/bin/irisin-cli install --yes /var/jb/usr/local/share/k90as/dev.k90as.appleauth_0.7.0-k90.6_iphoneos-arm64.deb`；
 4. K90 控制启用插件注入和三个可选服务（idroid-anisetted / idroid-fairplayd / idroid-nacd）；
-5. 运行 `/var/jb/usr/bin/bash /private/var/tmp/k90as-release/k90as-setup.sh`；
-6. 重启后重跑第 5 步（APNs 身份和包会保留，运行时安装钩子会丢失）。
+5. 运行 `/var/jb/usr/bin/bash /var/jb/usr/local/share/k90as/k90as-setup.sh`；
+6. 重启后重跑第 5 步（APNs 身份、包和 helper 会保留；运行时安装钩子会丢失；`/private/var/tmp` 会清空）。
 
 ## 限制
 
@@ -30,6 +30,7 @@ K90 Rootless 插件安装包（REDMI K90 / annibale v0.3.11 / iOS 26.6.2）。
 - iCloud 同步是 Stage 2 部分完成项，不保证所有账号可用；
 - 不要分享 APNs p12，不要用于真实购买。
 
-zip SHA-256：`B7A67D0C9F61F13B70CECA203E2CD51F2F68632A04FCD0804885DFED64A6D7AB`
+zip SHA-256：`72E94D18F522DAD8DF4959A5A6647B838AE14C8FA530D2E64302FF103C8462D4`
 
 源码：https://github.com/ZHAOTXUE/k90-Rootless-fairplayd
+

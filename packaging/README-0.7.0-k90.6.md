@@ -28,11 +28,19 @@
 ## 安装步骤
 
 1. **先准备测试 Apple ID**。不要使用主力账号；不要在测试账号上购买任何东西。
-2. 把本目录的 `.deb` 和 `k90as-setup.sh` 传到 K90 的 `/private/var/tmp/k90as-release/`。
+2. 把本目录的 `.deb` 和 `k90as-setup.sh` 传到 K90 的**持久目录** `/var/jb/usr/local/share/k90as/`。
+   **不要放在 `/private/var/tmp`：K90 重启会清空该目录，脚本和 deb 会一起消失。**
+   如果文件已经在 `/private/var/tmp/k90as-release/`，重启前先执行：
+
+   ```sh
+   mkdir -p /var/jb/usr/local/share/k90as
+   cp /private/var/tmp/k90as-release/* /var/jb/usr/local/share/k90as/
+   ```
+
 3. 在 K90 的 root shell（USB 根 shell）里安装插件：
 
    ```sh
-   /var/jb/usr/bin/irisin-cli install --yes /private/var/tmp/k90as-release/dev.k90as.appleauth_0.7.0-k90.6_iphoneos-arm64.deb
+   /var/jb/usr/bin/irisin-cli install --yes /var/jb/usr/local/share/k90as/dev.k90as.appleauth_0.7.0-k90.6_iphoneos-arm64.deb
    ```
 
    Irisin 的图形界面只负责浏览；安装用它的命令行工具（或已存在的 `dpkg -i`）。
@@ -43,7 +51,7 @@
 5. 运行启用脚本（只需一次）：
 
    ```sh
-   /var/jb/usr/bin/bash /private/var/tmp/k90as-release/k90as-setup.sh
+   /var/jb/usr/bin/bash /var/jb/usr/local/share/k90as/k90as-setup.sh
    ```
 
    脚本会：
@@ -57,11 +65,12 @@
 
 ## 重启之后
 
-APNs 的 `apns_identity.p12` 和已安装文件会保留；运行时注入目标与安装钩子会丢失。重启后请：
+APNs 的 `apns_identity.p12` 和已安装文件会保留；`/private/var/tmp` 会被清空；运行时注入目标与安装钩子会丢失。重启后请：
 
-1. 打开一次 K90 控制（必要时在可选服务里确认三个服务仍启用）；
-2. 重新运行 `/var/jb/usr/bin/bash /private/var/tmp/k90as-release/k90as-setup.sh`；
-3. 不要先打开 App Store/设置去登录，等脚本结束后再使用。
+1. 打开一次 K90 控制（确认插件注入和三个可选服务仍启用）；
+2. 重新运行 `/var/jb/usr/bin/bash /var/jb/usr/local/share/k90as/k90as-setup.sh`（脚本和 deb 在持久目录里，重启后仍在）；
+3. 不要先打开 App Store/设置去登录，等脚本结束后再使用；
+4. **之后再打开 K90 控制不会破坏主插件注入，但会清掉 `installd`/`mobileactivationd` 的运行时组**；如果还要安装 App，请再跑一次 helper。
 
 ## APNs 说明
 

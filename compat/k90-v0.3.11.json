@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "project": "k90-apple-services",
-  "generated_at": "2026-12-30T08:05:00+08:00",
+  "generated_at": "2026-12-30T08:15:00+08:00",
   "phase": "phase2-apns-device-tested",
   "status": "device-tested-partial",
   "route": "pure-plugin (primary); kernel boot image (optional fallback)",
@@ -199,7 +199,7 @@
     "2FA self-service and Advanced Data Protection remain untested.",
     "APNs identity minting is currently manual (CLI/HTTP), with no automatic 30-day renewal; apsd hooks are runtime and require the K90 Control target sync plus an apsd restart after boot."
   ],
-  "notes": "Pure Rootless plugin route was device-tested on K90 v0.3.11 / iOS 26.6.2. Apple Account login, App Store free-app purchase, FairPlay enrollment/decryption, install and launch of WeChat, Douyin and Doubao were verified using a dedicated test Apple ID. The install chain required a user-authorized runtime injection of AuthCompat into installd and mobileactivationd; this is not persistent and is removed by reboot or K90 Control sync. Irisin app XPC remains browse-only and first-party AppleSupport crashes after install. APNs and iCloud parity are not tested. Do not treat this as general support for Apple services or as a public release. iCloud account page works but iCloud Drive/Notes sync failed with the service toggles enabled; APNs remains unimplemented and untested. On 2026-12-30 the phase B in-device APNs mint succeeded: apsd loaded the P12 and 6 identity hooks, and Bark received a real APNs notification. iCloud Drive/Notes still need a post-APNs retest and likely Stage 2 work. On 2026-12-30 the iCloud sync test was blocked by the account storage being full (5.07/5 GB, Storage Pause); it is not yet a valid Stage 2 verdict and must be retested after freeing space. Release v0.7.0-k90.6 published with the arm64 deb, k90as-setup.sh helper and install guide. The helper syncs K90 targets, re-adds the runtime install hook group, restarts Apple daemons, starts the optional helper daemons and mints/checks the per-device APNs identity.",
+  "notes": "Pure Rootless plugin route was device-tested on K90 v0.3.11 / iOS 26.6.2. Apple Account login, App Store free-app purchase, FairPlay enrollment/decryption, install and launch of WeChat, Douyin and Doubao were verified using a dedicated test Apple ID. The install chain required a user-authorized runtime injection of AuthCompat into installd and mobileactivationd; this is not persistent and is removed by reboot or K90 Control sync. Irisin app XPC remains browse-only and first-party AppleSupport crashes after install. APNs and iCloud parity are not tested. Do not treat this as general support for Apple services or as a public release. iCloud account page works but iCloud Drive/Notes sync failed with the service toggles enabled; APNs remains unimplemented and untested. On 2026-12-30 the phase B in-device APNs mint succeeded: apsd loaded the P12 and 6 identity hooks, and Bark received a real APNs notification. iCloud Drive/Notes still need a post-APNs retest and likely Stage 2 work. On 2026-12-30 the iCloud sync test was blocked by the account storage being full (5.07/5 GB, Storage Pause); it is not yet a valid Stage 2 verdict and must be retested after freeing space. Release v0.7.0-k90.6 published with the arm64 deb, k90as-setup.sh helper and install guide. The helper syncs K90 targets, re-adds the runtime install hook group, restarts Apple daemons, starts the optional helper daemons and mints/checks the per-device APNs identity. Release docs use persistent /var/jb/usr/local/share/k90as/ because /private/var/tmp is cleared on reboot.",
   "device_test": {
     "date": "2026-12-29",
     "sanitized": true,
@@ -239,7 +239,7 @@
     "tag": "v0.7.0-k90.6",
     "url": "https://github.com/ZHAOTXUE/k90-Rootless-fairplayd/releases/tag/v0.7.0-k90.6",
     "asset": "k90as-0.7.0-k90.6-K90-rootless.zip",
-    "sha256": "B7A67D0C9F61F13B70CECA203E2CD51F2F68632A04FCD0804885DFED64A6D7AB",
+    "sha256": "72E94D18F522DAD8DF4959A5A6647B838AE14C8FA530D2E64302FF103C8462D4",
     "helper": "k90as-setup.sh"
   }
 }
