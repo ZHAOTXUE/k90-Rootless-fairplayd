@@ -1,8 +1,13 @@
 #!/var/jb/usr/bin/bash
-# K90 Apple Auth helper: sync tweak targets, enable install-stage hooks,
-# restart Apple daemons, and mint/load the per-device APNs identity.
-# Run as root on the K90 (e.g. via the root USB shell).
-# Safe to run again; it does not delete data, accounts, or keys.
+# K90 Apple Auth helper for annibale v0.3.13 / iAuth 0.7.0-k90.3 baseline.
+# Syncs tweak targets, restarts Apple daemons, ensures the optional helper
+# daemons are running, and mints/checks the per-device APNs identity.
+# Run as root. Safe to run again; it does not delete data, accounts, or keys.
+#
+# NOTE: annibale v0.3.13 admits installd and mobileactivationd through the
+# normal tweak filter with the conditional exception. This helper deliberately
+# does NOT add a runtime kern.exec_inject group: keep the upstream package
+# layout and normal injection path only.
 set -u
 
 JB=/var/jb
@@ -14,7 +19,8 @@ LAUNCHCTL=$JB/usr/bin/launchctl
 NACD=$JB/usr/libexec/idroid-nacd
 ANISETTED=$JB/usr/libexec/idroid-anisetted
 FAIRPLAYD=$JB/usr/libexec/idroid-fairplayd
-EXTRA='/var/jb/usr/lib/TweakInject/AuthCompat.dylib installd mobileactivationd'
+VERSION_FILE=$JB/var/db/annibale-appleauth/version
+K90AS_VERSION_FILE=$JB/var/db/annibale-appleauth/k90as-version
 
 say() { printf '%s\n' "k90as: $*"; }
 
@@ -27,28 +33,30 @@ if [ ! -x "$SETTINGSD" ] || [ ! -x "$SYSCTL" ] || [ ! -x "$CURL" ] || [ ! -x "$K
   exit 1
 fi
 
+# Keep K90 Control's compatibility-package status in sync. The control app's
+# manifest is 0.7.0-k90.3 while this fork carries the .k90as.1 suffix.
+if [ -d "$JB/var/db/annibale-appleauth" ] || mkdir -p "$JB/var/db/annibale-appleauth" 2>/dev/null; then
+  if [ ! -f "$VERSION_FILE" ]; then
+    printf '%s\n' "0.7.0-k90.3" > "$VERSION_FILE" 2>/dev/null || true
+    chmod 0644 "$VERSION_FILE" 2>/dev/null || true
+  fi
+fi
+
 # 1. Ask annibale-settingsd to rebuild kern.exec_inject from the installed
-#    TweakInject filters (requires tweak injection to be enabled in K90 Control).
+#    TweakInject filters. On v0.3.13 the normal target list includes installd
+#    and mobileactivationd; a missing entry means tweak injection is off or the
+#    firmware predates the conditional exception.
 say "syncing tweak targets (requires plugin injection enabled)"
 "$SETTINGSD" apply-boot >/dev/null 2>&1 || true
 sleep 1
-
-# 2. Append the install-stage group that K90's target collector deliberately
-#    filters out. This is runtime-only; rerun this helper after a reboot or
-#    after K90 Control resyncs the target list.
 cur=$("$SYSCTL" -n kern.exec_inject 2>/dev/null || true)
 case "$cur" in
-  *"$EXTRA"*) say "install-stage hook group already present" ;;
-  *)
-    if "$SYSCTL" -w "kern.exec_inject=${cur};${EXTRA}" >/dev/null 2>&1; then
-      say "install-stage hook group added"
-    else
-      say "WARNING: could not append install-stage hook group"
-    fi
-    ;;
+  *installd*|*mobileactivationd*) say "install-stage targets present in the normal tweak list" ;;
+  *) say "WARNING: install-stage targets are not in kern.exec_inject; enable plugin injection and use annibale v0.3.13+" ;;
 esac
 
-# 3. Restart the Apple daemons so they load AuthCompat and the APNs identity.
+# 2. Restart the Apple daemons so they load the freshly installed AuthCompat
+#    and the APNs identity. This is only needed after installing/updating.
 say "restarting Apple daemons"
 for n in Preferences appstored akd accountsd appleaccountd amsaccountsd \
          identityservicesd cloudd cdpd itunescloudd apsd \
@@ -65,10 +73,10 @@ for label in com.apple.SecureBackupDaemon com.apple.cloudphotod com.apple.icloud
 done
 sleep 2
 
-# 4. Restart the optional helper daemons so they run the newly installed
-#    binaries. If the three dev.idroid.ext.* services are enabled in K90
-#    Control, its manager may restart them itself; otherwise we start them
-#    for this boot (they are restarted by K90 Control again after a reboot).
+# 3. Restart the optional helper daemons so they run the newly installed
+#    binaries. On v0.3.13 the K90 daemon supervisor keeps the
+#    com.annibale.appleauth.* jobs alive; if it restarts them first we simply
+#    wait for health. If they are not enabled yet, start them for this boot.
 say "restarting optional helper daemons"
 for n in idroid-anisetted idroid-fairplayd idroid-nacd; do
   "$KILLALL" -TERM "$n" >/dev/null 2>&1 || true
@@ -105,7 +113,7 @@ start_opt idroid-anisetted 6969 "$ANISETTED" /health
 start_opt idroid-fairplayd 6968 "$FAIRPLAYD" /v1/fairplay/status
 start_opt idroid-nacd 19836 "$NACD" /health
 
-# 5. Mint the per-device APNs identity if needed, and restart apsd via nacd.
+# 4. Mint the per-device APNs identity if needed, and let apsd load it.
 if "$CURL" -sS --max-time 2 http://127.0.0.1:19836/health >/dev/null 2>&1; then
   say "minting/checking APNs identity (may take ~20s)"
   "$CURL" -sS --max-time 240 -X POST -o /private/var/tmp/k90as-apns-mint.json \
@@ -117,4 +125,5 @@ else
   say "WARNING: idroid-nacd is not listening on 19836; APNs identity was not checked"
 fi
 
-say "done. If you rebooted, rerun this helper; APNs P12 and package files persist."
+say "done. After this first setup, reboot is handled by normal v0.3.13 injection;"
+say "APNs P12 persists and the optional services are kept alive by K90."
