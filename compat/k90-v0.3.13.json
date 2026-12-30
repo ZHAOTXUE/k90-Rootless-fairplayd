@@ -1,0 +1,239 @@
+{
+  "schema_version": 1,
+  "project": "k90-apple-services",
+  "generated_at": "2026-12-30T09:40:00+08:00",
+  "phase": "phase2-apns-device-tested",
+  "status": "adapted-built; v0.3.13 device test pending",
+  "route": "pure-plugin (primary); kernel boot image (optional fallback)",
+  "build": {
+    "workflow_run": "52654046780",
+    "workflow_url": "https://github.com/ZHAOTXUE/k90-Rootless-fairplayd/actions/runs/52654046780",
+    "commit": "2b0e8b929c4430773b2b4edccbd705e00f49a2d5",
+    "runner": "macos-15",
+    "xcode": "Xcode 26.3 (17C529), iOS SDK 26.2",
+    "host_tests": "success",
+    "plugin_build": "success",
+    "artifact_name": "k90as-auth-debs",
+    "artifact_bytes": null,
+    "artifact_downloaded": false,
+    "artifact_zip_sha256": null,
+    "deb_sha256": {
+      "com.annibale.appleauth_0.7.0-k90.3.k90as.1_iphoneos-arm64.deb": "25c7cc2a69c4b3614445b0a71994399473767f1c6f6031ec5950ad6ca3d9febd"
+    },
+    "downloaded_artifact_note": "Run 52654046780 (2b0e8b9) built the v0.3.13 adaptation; arm64 deb downloaded from the ci-artifacts branch via GitHub API. Not yet installed on a v0.3.13 device.",
+    "artifact_mirror": {
+      "branch": "ci-artifacts",
+      "workflow_run": "52654046780",
+      "commit": "2b0e8b9",
+      "runner": "macos-15",
+      "xcode": "26.3",
+      "ios_sdk": "26.2",
+      "deb_sha256": {
+        "com.annibale.appleauth_0.7.0-k90.3.k90as.1_iphoneos-arm64.deb": "25c7cc2a69c4b3614445b0a71994399473767f1c6f6031ec5950ad6ca3d9febd"
+      },
+      "sha256sums_matched": true
+    },
+    "inspection": {
+      "package": "com.annibale.appleauth",
+      "version": "0.7.0-k90.3.k90as.1",
+      "rootless_filter_has_installd": true,
+      "rootless_filter_has_mobileactivationd": true,
+      "upstream_baseline": "0.7.0-k90.3",
+      "daemon_labels": "com.annibale.appleauth.*",
+      "postinst_writes_version": "0.7.0-k90.3",
+      "rootless_deb_architecture": "iphoneos-arm64",
+      "authcompat_arch": "arm64e",
+      "install_performed": false,
+      "device_tested": false
+    }
+  },
+  "plugin_source": {
+    "path": "packages/userland/k90as-auth",
+    "upstream": "iola1999/hackios-redmi-k90-iauth (K90 fork of tiann/iauth)",
+    "upstream_version": "v0.7.0-k90.3",
+    "upstream_main_commit": "9e2a1e3f65109132607d7872d89264aed7c1cbf9",
+    "local_package": "com.annibale.appleauth",
+    "local_version": "0.7.0-k90.3.k90as.1",
+    "license": "GPL-3.0",
+    "built": true,
+    "built_artifact_version": "0.7.0-k90.3.k90as.1",
+    "pending_build_version": null,
+    "tested_on_k90": false,
+    "tested_artifact_version": "device test pending on annibale v0.3.13"
+  },
+  "k90": {
+    "tag": "v0.3.11",
+    "top_commit": "ba00e9b196d83e02baa6c55f9086a4153fb92d53",
+    "kernel_commit": "daf2267c416934b8ab435173d9bc92c19331e5e8",
+    "userland_commit": "5b29b509a979ef0568d2f70d51c73580ba8e8a07",
+    "trollstore_commit": "a9c3daf68c9b353ed3d8ff08c7750c3d5d431679",
+    "ios_version": "26.6.2",
+    "ios_build": "23G90",
+    "xnu": "12377.121.6"
+  },
+  "reference": {
+    "repo": "GIT-LINCC/nx789j-hakios-ios26",
+    "commit": "64426ec1a394995c97f447dc77f98b1e6725e902",
+    "snapshot": "2026-12-28",
+    "k90_review_baseline": "ddd2fa2 (2026-12-26, v77/v78)"
+  },
+  "iauth_reference": {
+    "repo": "tiann/iauth",
+    "commit": "9e2a1e3f65109132607d7872d89264aed7c1cbf9",
+    "release": "v0.7.0",
+    "license": "GPL-3.0",
+    "target": "iDroid iOS 27.2.1 (arm64 Android), rootless Sileo; not K90/iOS 26.6.2"
+  },
+  "community_plugin_evidence": {
+    "name": "K90 App Store 下载与解密",
+    "version": "0.7.0-k90.5",
+    "author": "xiaobai",
+    "status": "unverified social-post screenshot; source/package not obtained"
+  },
+  "source_hashes": {
+    "k90_top_tarball": "da0deaf78e3230b588649d107e8d5d72b3ac46bcbef5389aacc50307d811e82a",
+    "k90_kernel_tarball": "3ff222419aabfbf4ee5b9e4ed8d07c19f92033bd9808af1292d73b637ea5d975",
+    "k90_userland_tarball": "96faaa14ebd0726f05ac953b0cfeebc4f11a66e6a49dcfd1764d9535bd30df79",
+    "nx789j_tarball": "5963ce8458bb22a801d4748b0d10380cc5408194d62112c0e7b65205d0c10c65"
+  },
+  "artifacts": {
+    "boot_image": null,
+    "kernel_patchset": null,
+    "userland_packages": [
+      {
+        "name": "com.annibale.appleauth_0.7.0-k90.3.k90as.1_iphoneos-arm64.deb",
+        "bytes": 2530886,
+        "sha256": "25c7cc2a69c4b3614445b0a71994399473767f1c6f6031ec5950ad6ca3d9febd",
+        "run": "52654046780",
+        "version": "0.7.0-k90.3.k90as.1"
+      }
+    ],
+    "gpl_source_packages": [
+      "packages/userland/k90as-auth"
+    ]
+  },
+  "features": {
+    "pure_plugin": "device-tested",
+    "fairplay_self_enroll": "device-tested",
+    "offline_fairplay_decrypt": "device-tested",
+    "hakios_fp": "not-started",
+    "app_store_parity": "not-started",
+    "apple_id": "device-tested",
+    "icloud_non_adp": "partial",
+    "app_store": "partial",
+    "apns": "device-tested",
+    "two_factor_self": "not-started"
+  },
+  "verification": {
+    "sources_pinned": true,
+    "phase0_static_review": true,
+    "license_inventory": true,
+    "iauth_source_reviewed": true,
+    "iauth_source_vendored": true,
+    "k90_plugin_source_adapted": true,
+    "fp_enroll_core_vendored": true,
+    "fp_enroll_core_host_tested": true,
+    "fp_enroll_core_linked_into_anisetted": true,
+    "fp_enroll_endpoint_in_source": true,
+    "fp_enroll_authcompat_trigger_in_source": true,
+    "fp_enroll_daemon_integrated": true,
+    "k90_filter_mode_any_added": true,
+    "k90_plugin_built": true,
+    "k90_plugin_installed": true,
+    "k90_community_plugin_verified": false,
+    "artifact_downloaded": true,
+    "artifact_hashes_recorded": true,
+    "ci_artifact_mirror_published": true,
+    "host_build_reproduced": true,
+    "device_boot_tested": true,
+    "apple_id_tested": true,
+    "icloud_tested": true,
+    "apns_tested": true,
+    "app_store_tested": true,
+    "two_factor_tested": false,
+    "k90_plugin_runtime_loaded": true,
+    "fairplay_auto_enroll_tested": true,
+    "fairplay_decrypt_tested": true,
+    "install_chain_tested": true,
+    "third_party_app_launch_tested": true,
+    "first_party_app_launch_tested": false,
+    "runtime_install_hook_injection_tested": false,
+    "icloud_sync_tested": false,
+    "icloud_sync_works": false,
+    "apns_token_present": true,
+    "apns_push_tested": true,
+    "apns_identity_minted": true,
+    "apns_identity_loaded_apsd": true,
+    "apns_bark_push_received": true,
+    "apns_hooks_reloaded_after_reboot": true,
+    "icloud_fileprovider_loaded": true,
+    "release_published": true,
+    "adaptation_device_tested": false,
+    "v0313_install_exception_verified_in_source": true,
+    "rootless_only": true,
+    "upstream_0_7_0_k90_3_merged": true
+  },
+  "build_environment": {
+    "required": "macOS + Xcode (arm64e plugin/debs); kernel not required for pure plugin",
+    "current_host": "Windows + WSL2 Ubuntu",
+    "xcode_available": false,
+    "ci": "GitHub Actions; macos-15 + Xcode 26 first build succeeded; macos-26 + Xcode 26.6 workflow added"
+  },
+  "blockers": [
+    "First-party AppleSupport installs but crashes on launch after FairPlay decryption; receipt creation logs MZFairplay.frtoolFailure_message and the crash is a Swift assertion with executable-text triage. Tested third-party apps (WeChat/Douyin/Doubao) launch.",
+    "iCloud account/settings page and CloudDocs FileProvider work, but the sync test is blocked by the test account being full (5.07 GB / 5 GB, Storage Pause). Release 0.7.0-k90.6 adds PCS/CloudDocs helpers; retest after freeing space. AppleSupport remains the first-party blocker.",
+    "Irisin app still reports browse-only; the environment was installed and managed through its root CLI and helper daemons, not the app UI.",
+    "A leftover RootHide .jbroot directory under Application conflicted with the Rootless store; K90 reported the directory as occupied and offered no archive action while jb was enabled. It was moved aside manually.",
+    "The official 0.7.0-k90.2 package has not been built/installed; device tests used the local 0.7.0-k90.0+mode1 package.",
+    "GPL-3.0 plugin, Apple CDN assets, Apple ID 5-device limit, account risk and ToS/DRM review remain pending.",
+    "2FA self-service and Advanced Data Protection remain untested.",
+    "APNs identity minting is currently manual (CLI/HTTP), with no automatic 30-day renewal; apsd hooks are runtime and require the K90 Control target sync plus an apsd restart after boot.",
+    "The v0.3.13 adaptation is built and packaged but not yet device-tested: the test K90 is still on annibale v0.3.11. Installing this package on v0.3.11/12 would lose the install-stage targets because the conditional installd/mobileactivationd exception is only in v0.3.13.",
+    "K90 Control v0.3.13 reads the upstream iAuth 0.7.0-k90.3 manifest from iola1999/hackios-redmi-k90-iauth. The fork matches its package id, daemon labels and version marker, but pressing the control app reinstall/update button would overwrite the fork with upstream 0.7.0-k90.3.",
+    "K90 Control removal/install bookkeeping was not created by the fork installer (it installs via dpkg/Irisin); use dpkg -r to remove the fork package."
+  ],
+  "notes": "Pure Rootless plugin route was device-tested on K90 v0.3.11 / iOS 26.6.2. Apple Account login, App Store free-app purchase, FairPlay enrollment/decryption, install and launch of WeChat, Douyin and Doubao were verified using a dedicated test Apple ID. The install chain required a user-authorized runtime injection of AuthCompat into installd and mobileactivationd; this is not persistent and is removed by reboot or K90 Control sync. Irisin app XPC remains browse-only and first-party AppleSupport crashes after install. APNs and iCloud parity are not tested. Do not treat this as general support for Apple services or as a public release. iCloud account page works but iCloud Drive/Notes sync failed with the service toggles enabled; APNs remains unimplemented and untested. On 2026-12-30 the phase B in-device APNs mint succeeded: apsd loaded the P12 and 6 identity hooks, and Bark received a real APNs notification. iCloud Drive/Notes still need a post-APNs retest and likely Stage 2 work. On 2026-12-30 the iCloud sync test was blocked by the account storage being full (5.07/5 GB, Storage Pause); it is not yet a valid Stage 2 verdict and must be retested after freeing space. Release v0.7.0-k90.6 published with the arm64 deb, k90as-setup.sh helper and install guide. The helper syncs K90 targets, re-adds the runtime install hook group, restarts Apple daemons, starts the optional helper daemons and mints/checks the per-device APNs identity. Release docs use persistent /var/jb/usr/local/share/k90as/ because /private/var/tmp is cleared on reboot. Adaptation to annibale v0.3.13 / iAuth 0.7.0-k90.3: upstream renewal, local-service wait, FairPlay matching, libannibale-mad guard and ACDKeychain fallback merged; com.annibale.appleauth identity and daemon labels adopted; runtime install hook workaround and RootHide build removed; APNs, iCloud Stage 2 and FairPlay auto-enroll retained.",
+  "device_test": {
+    "date": "2026-12-29",
+    "sanitized": true,
+    "device": "K90 v0.3.11 / iOS 26.6.2 / Rootless",
+    "account": "dedicated test Apple ID; credentials, DSID, UDID, serial and tokens omitted",
+    "package": "0.7.0-k90.3",
+    "results": {
+      "rootless_environment": "repaired; leftover RootHide store moved aside",
+      "irisin_app": "still browse-only; package installed through root CLI instead",
+      "apple_account_login": "success; account shown in Settings",
+      "app_store_purchase": "success",
+      "fairplay_auto_enroll": "success; 16-byte credentials present",
+      "fairplay_decrypt": "success; plaintext_verified for tested apps",
+      "install_chain": "success only with runtime installd/mobileactivationd AuthCompat injection",
+      "third_party_apps": [
+        "WeChat",
+        "Douyin",
+        "Doubao"
+      ],
+      "first_party_apple_support": "installed but crashes; receipt/FairPlay gap",
+      "icloud_account_page": "success",
+      "icloud_sync": "blocked: iCloud storage full (5.07 of 5 GB), Storage Pause active; sync tests invalid until space is freed",
+      "apns": "identity minted in-device (Apple iPhone Device CA, 365d); apsd loaded p12 and 6 hooks; Bark push received",
+      "reboot_recovery": "verified: K90 Control sync + install hook reapply + apsd/Apple daemon restart; APNs p12 and optional daemons persisted"
+    },
+    "runtime_injection": {
+      "method": "append AuthCompat.dylib installd mobileactivationd to kern.exec_inject via external sysctl",
+      "persistent": false,
+      "verified": [
+        "mobileactivationd",
+        "installd"
+      ],
+      "k90_control_sync_overwrites": true
+    }
+  },
+  "release": {
+    "tag": "v0.7.0-k90.3.k90as.1",
+    "url": "https://github.com/ZHAOTXUE/k90-Rootless-fairplayd/releases/tag/v0.7.0-k90.3.k90as.1",
+    "asset": "k90as-0.7.0-k90.3.k90as.1-K90-rootless.zip",
+    "sha256": "EB30B5FE3AF669B400C1F4E932667BB51F24271332927EEE3896B32790E0C799",
+    "helper": "k90as-setup.sh"
+  },
+  "framework": "K90 annibale v0.3.13 / iAuth 0.7.0-k90.3 baseline"
+}

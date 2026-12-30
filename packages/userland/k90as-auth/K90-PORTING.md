@@ -1,5 +1,15 @@
 # K90 纯插件移植说明（iauth 0.7.0 fork）
 
+> **2026-12-30 适配状态（当前）**：已改基到 `iola1999/hackios-redmi-k90-iauth` **0.7.0-k90.3**（annibale **v0.3.13**）。
+> - 包身份/守护进程标签改为 `com.annibale.appleauth` / `com.annibale.appleauth.*`；旧 `dev.k90as.appleauth`、`dev.idroid.ext.*` 与 RootHide/arm64e 构建已移除。
+> - 合并上游续签修复（`fmflocatord`、6h 缓存、ACDKeychainManager 回退）、本地服务等待、FairPlay 服务名匹配与 `libannibale-mad` 保护。
+> - v0.3.13 的条件例外允许 `installd`/`mobileactivationd` 进入正常 Filter；因此**删除运行时 `kern.exec_inject` 追加组**。
+> - 保留本项目独有能力：APNs 身份生成与 apsd 钩子、iCloud Stage 2（sbd/CloudDocs/cloudd 等）、端侧 FairPlay 自动登记。
+> - 当前构建 run `52654046780`（commit `2b0e8b9`）成功；**尚未在 v0.3.13 真机上复测**，v0.3.11 设备请继续使用 0.7.0-k90.6。
+> - 详细安装/限制见 [v0.7.0-k90.3.k90as.1 Release](https://github.com/ZHAOTXUE/k90-Rootless-fairplayd/releases/tag/v0.7.0-k90.3.k90as.1)。
+>
+> 下文为 2026-12-29 第一轮移植记录，部分内容（包名、安装钩子）已被上述版本取代，仅作历史参考。
+
 本目录是 [tiann/iauth](https://github.com/tiann/iauth) `v0.7.0` 的 **GPL-3.0 衍生源码**，目标是适配 **REDMI K90 / HackiOS v0.3.11（iOS 26.6.2，23G90）的 `/var/jb` Rootless 环境**。它不是 iDroid 的官方包，也不是 K90 官方支持的功能。
 
 > **当前状态：仅完成第一轮静态源码适配；未构建、未安装、未真机验证。**
@@ -148,3 +158,4 @@ iAuth `idroid-fairplayd` 不能自行生成 16 字节 FairPlay 凭证：它只�
 - 本目录整体按 **GPL-3.0** 分发；见 [LICENSE](LICENSE)。上游 `site/`、`repo/`、`docs/` 保留其原有内容。
 - 原 iAuth 作者：weishu；上游仓库：`tiann/iauth`；本 fork 的 K90 修改由 K90 Apple Services 项目维护，保留上游版权与历史。
 - 本 fork 与 Apple、Xiaomi/REDMI、iDroid 或 iAuth 上游均无隶属关系。
+

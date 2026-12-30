@@ -1,5 +1,7 @@
 # K90 Apple Services（纯 Rootless 插件移植）
 
+> **2026-12-30 — 适配 annibale v0.3.13 / iAuth 0.7.0-k90.3**：本包已改基到 `iola1999/hackios-redmi-k90-iauth` 0.7.0-k90.3，并保留本项目独有功能。当前发布见 [v0.7.0-k90.3.k90as.1](https://github.com/ZHAOTXUE/k90-Rootless-fairplayd/releases/tag/v0.7.0-k90.3.k90as.1)；安装与限制以该 Release 的 README 为准。下文 v0.3.11 时期的历史记录保留，包名（`dev.k90as.appleauth`）与旧安装钩子说明已不再适用于当前版本。
+
 > 非官方、独立于 [iola1999/hackios-redmi-k90-annibale](https://github.com/iola1999/hackios-redmi-k90-annibale) 的可选扩展项目。目标是在 REDMI K90 的 HackiOS 上增加 Apple ID、iCloud、App Store 与 APNs 能力。
 >
 > **状态：当前主路线为「纯 Rootless/Sileo 插件」。GitHub Actions 已两次构建成功：首轮 `52437284507`（macos-15/Xcode 26，提交 `c8da303`，artifact 已下载并本地拆包核对），第二轮 `52445197582`（macos-26/Xcode 26.6、iOS 26.5 SDK，提交 `973b765`，已把 K90.0 `.deb` 推送到 `ci-artifacts` 分支并核对 `SHA256SUMS`）。尚未在 K90 上安装或测试。当前源码已更新到 `0.7.0-k90.2`（修正 K90.0 的过期包描述、导入器名称/包 ID，并给 `AuthCompat.plist` 增加 `Filter.Mode=Any`，否则 K90 的 AND 语义会让 `appstored` 等进程不加载插件），待重新构建。不要把构建成功当成功能可用。**
@@ -70,3 +72,4 @@
 ## 6. 致谢与许可
 
 本仓库现在包含：原创文档、骨架、许可证文本；`packages/userland/k90as-auth/` 下 **GPL-3.0 的 tiann/iauth 0.7.0 派生源码**；以及从 NX789J（commit `64426ec1`）复制的 **FairPlay 自充核心** `src/fp_enroll/`（GPL-3.0，已通过宿主测试，尚未接入 daemon/构建）。其余 NX789J 源码尚未复制。署名与许可证映射见 [NOTICE.md](NOTICE.md)。本项目原创文档/脚本采用 MIT（见 [LICENSE](LICENSE)）；`packages/userland/k90as-auth/` 及其衍生产物按 GPL-3.0，内核备选补丁按 APSL-2.0/MIT。
+
