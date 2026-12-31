@@ -1,0 +1,346 @@
+==> Fetching apple-auth (98c862f7bebc8283a9b87f1578e703f0765dc81d)...
+==> Applying patches/apple-auth-per-dsid.patch...
+==> Fetching iOSStore (9883225cbacb7af257477d009eaa2ef1dda2abba)...
+==> Fetching unicorn-2.1.1 (d568885d64c89db5b9a722f0c1bef05aa92f84ca)...
+==> Downloading mbedtls-3.6.2.tar.bz2...
+==> Extracting mbedtls-3.6.2...
+==> All third-party dependencies ready under /Users/runner/work/k90-Rootless-fairplayd/k90-Rootless-fairplayd/packages/userland/k90as-auth/deps
+==> Building MbedTLS 3.6.2 (arm64e iOS)...
+Built libmbedcrypto.a and libmbedx509.a
+==> Building apple-auth v0.1.3 (arm64e iOS)...
+Built libapple_auth.a
+==> Building Unicorn 2.1.1 aarch64 (arm64 iOS W^X)...
+CMake Warning (deprecated) at CMakeLists.txt:4 (cmake_minimum_required):
+  Compatibility with CMake < 3.10 will be removed from a future version of
+  CMake.
+
+  Update the VERSION argument <min> value.  Or, use the <min>...<max> syntax
+  to tell CMake that the project requires at least <min> but has been updated
+  to work with policies introduced by <max> or earlier.
+This warning is for project developers.  Use -Wno-author or -Wno-deprecated
+to suppress it.
+
+-- The C compiler identification is AppleClang 17.0.0.17000604
+-- Detecting C compiler ABI info
+-- Detecting C compiler ABI info - done
+-- Check for working C compiler: /Users/runner/work/k90-Rootless-fairplayd/k90-Rootless-fairplayd/packages/userland/k90as-auth/build/deps/unicorn-ios-arm64-evhh_vsu/ios-arm64-clang - skipped
+-- Detecting C compile features
+-- Detecting C compile features - done
+Disabling PIE due to missing toolchain support
+C++ compiler c++ does not work with C compiler /Users/runner/work/k90-Rootless-fairplayd/k90-Rootless-fairplayd/packages/userland/k90as-auth/build/deps/unicorn-ios-arm64-evhh_vsu/ios-arm64-clang
+Disabling C++ specific optional code
+Install prefix    /usr/local
+binary directory  /usr/local/bin
+library directory /usr/local/lib
+libexec directory /usr/local/libexec
+include directory /usr/local/include
+config directory  /usr/local/etc
+local state directory   /usr/local/var
+ELF interp prefix /usr/gnemul/qemu-%M
+Build directory   /Users/runner/work/k90-Rootless-fairplayd/k90-Rootless-fairplayd/packages/userland/k90as-auth/build/deps/unicorn-ios-arm64-evhh_vsu/bld
+Source path       /Users/runner/work/k90-Rootless-fairplayd/k90-Rootless-fairplayd/packages/userland/k90as-auth/build/deps/unicorn-ios-arm64-evhh_vsu/src/qemu
+GIT binary        git
+GIT submodules    
+C compiler        /Users/runner/work/k90-Rootless-fairplayd/k90-Rootless-fairplayd/packages/userland/k90as-auth/build/deps/unicorn-ios-arm64-evhh_vsu/ios-arm64-clang
+Host C compiler   cc
+C++ compiler      
+Objective-C compiler clang
+ARFLAGS           rv
+CFLAGS            -g 
+QEMU_CFLAGS        -DOS_OBJECT_USE_OBJC=0 -D_GNU_SOURCE -D_FILE_OFFSET_BITS=64 -D_LARGEFILE_SOURCE -Wstrict-prototypes -Wredundant-decls -Wall -Wundef -Wwrite-strings -Wmissing-prototypes -fno-strict-aliasing -fno-common -fwrapv -std=gnu99  -DUNICORN_HAS_ARM64 -fPIC -Wno-string-plus-int -Wno-typedef-redefinition -Wno-initializer-overrides -Wexpansion-to-defined -Wendif-labels -Wno-shift-negative-value -Wno-missing-include-dirs -Wempty-body -Wnested-externs -Wformat-security -Wformat-y2k -Winit-self -Wignored-qualifiers -Wold-style-definition -Wtype-limits -fstack-protector-strong
+QEMU_LDFLAGS      -framework CoreFoundation -framework IOKit  -DUNICORN_HAS_ARM64 -fPIC -fstack-protector-strong
+make              make
+install           install
+host CPU          aarch64
+host big endian   no
+target list       aarch64-softmmu   
+strip binaries    yes
+static build      no
+mingw32 support   no
+PIE               no
+TCG support       yes
+malloc trim support no
+membarrier        no
+madvise           yes
+posix_madvise     yes
+posix_memalign    yes
+debug stack usage no
+tcmalloc support  no
+jemalloc support  no
+avx2 optimization 
+avx512f optimization no
+-- Configuring done (18.3s)
+-- Generating done (0.0s)
+-- Build files have been written to: /Users/runner/work/k90-Rootless-fairplayd/k90-Rootless-fairplayd/packages/userland/k90as-auth/build/deps/unicorn-ios-arm64-evhh_vsu/bld
+[1/76] Building C object CMakeFiles/unicorn-common.dir/glib_compat/gtestutils.c.o
+[2/76] Building C object CMakeFiles/unicorn-common.dir/list.c.o
+[3/76] Building C object CMakeFiles/unicorn-common.dir/glib_compat/glib_compat.c.o
+[4/76] Building C object CMakeFiles/unicorn-common.dir/glib_compat/gtree.c.o
+[5/76] Building C object CMakeFiles/unicorn-common.dir/glib_compat/garray.c.o
+[6/76] Building C object CMakeFiles/unicorn-common.dir/glib_compat/grand.c.o
+[7/76] Building C object CMakeFiles/unicorn-common.dir/glib_compat/glist.c.o
+[8/76] Building C object CMakeFiles/unicorn-common.dir/glib_compat/gmem.c.o
+[9/76] Building C object CMakeFiles/unicorn-common.dir/glib_compat/gpattern.c.o
+[10/76] Building C object CMakeFiles/unicorn-common.dir/glib_compat/gslice.c.o
+[11/76] Building C object CMakeFiles/unicorn-common.dir/qemu/util/bitmap.c.o
+[12/76] Building C object CMakeFiles/unicorn-common.dir/qemu/util/crc32c.c.o
+[13/76] Building C object CMakeFiles/unicorn-common.dir/qemu/util/bitops.c.o
+[14/76] Building C object CMakeFiles/unicorn-common.dir/qemu/util/cutils.c.o
+[15/76] Building C object CMakeFiles/unicorn-common.dir/qemu/util/getauxval.c.o
+[16/76] Building C object CMakeFiles/unicorn-common.dir/qemu/util/guest-random.c.o
+[17/76] Building C object CMakeFiles/unicorn-common.dir/qemu/util/host-utils.c.o
+[18/76] Building C object CMakeFiles/unicorn-common.dir/qemu/util/osdep.c.o
+[19/76] Building C object CMakeFiles/unicorn-common.dir/qemu/util/qdist.c.o
+[20/76] Building C object CMakeFiles/unicorn-common.dir/qemu/util/qemu-timer.c.o
+[21/76] Building C object CMakeFiles/unicorn-common.dir/qemu/util/qemu-timer-common.c.o
+[22/76] Building C object CMakeFiles/unicorn-common.dir/qemu/util/range.c.o
+[23/76] Building C object CMakeFiles/unicorn-common.dir/qemu/util/pagesize.c.o
+[24/76] Building C object CMakeFiles/unicorn-common.dir/qemu/util/qht.c.o
+[25/76] Building C object CMakeFiles/unicorn-common.dir/qemu/util/cacheinfo.c.o
+[26/76] Building C object CMakeFiles/unicorn-common.dir/qemu/util/oslib-posix.c.o
+[27/76] Building C object CMakeFiles/unicorn-common.dir/qemu/crypto/aes.c.o
+[28/76] Building C object CMakeFiles/unicorn-common.dir/qemu/util/qemu-thread-posix.c.o
+[29/76] Building C object CMakeFiles/aarch64-softmmu.dir/qemu/exec-vary.c.o
+[30/76] Building C object CMakeFiles/aarch64-softmmu.dir/qemu/softmmu/cpus.c.o
+[31/76] Building C object CMakeFiles/aarch64-softmmu.dir/qemu/softmmu/ioport.c.o
+[32/76] Building C object CMakeFiles/aarch64-softmmu.dir/qemu/exec.c.o
+[33/76] Building C object CMakeFiles/aarch64-softmmu.dir/qemu/softmmu/memory.c.o
+[34/76] Building C object CMakeFiles/aarch64-softmmu.dir/qemu/softmmu/memory_mapping.c.o
+[35/76] Building C object CMakeFiles/aarch64-softmmu.dir/qemu/tcg/optimize.c.o
+[36/76] Building C object CMakeFiles/aarch64-softmmu.dir/qemu/fpu/softfloat.c.o
+[37/76] Building C object CMakeFiles/aarch64-softmmu.dir/qemu/tcg/tcg-op.c.o
+[38/76] Building C object CMakeFiles/aarch64-softmmu.dir/qemu/tcg/tcg.c.o
+In file included from /Users/runner/work/k90-Rootless-fairplayd/k90-Rootless-fairplayd/packages/userland/k90as-auth/build/deps/unicorn-ios-arm64-evhh_vsu/src/qemu/tcg/tcg.c:294:
+/Users/runner/work/k90-Rootless-fairplayd/k90-Rootless-fairplayd/packages/userland/k90as-auth/build/deps/unicorn-ios-arm64-evhh_vsu/src/qemu/tcg/aarch64/tcg-target.inc.c:1508:41: warning: initializer overrides prior initialization of this subobject [-Winitializer-overrides]
+ 1508 |         [TCG_MO_ST_ST]                = DMB_ISH | DMB_ST,
+      |                                         ^~~~~~~~~~~~~~~~
+/Users/runner/work/k90-Rootless-fairplayd/k90-Rootless-fairplayd/packages/userland/k90as-auth/build/deps/unicorn-ios-arm64-evhh_vsu/src/qemu/tcg/aarch64/tcg-target.inc.c:1507:41: note: previous initialization is here
+ 1507 |         [0 ... TCG_MO_ALL]            = DMB_ISH | DMB_LD | DMB_ST,
+      |                                         ^~~~~~~~~~~~~~~~~~~~~~~~~
+/Users/runner/work/k90-Rootless-fairplayd/k90-Rootless-fairplayd/packages/userland/k90as-auth/build/deps/unicorn-ios-arm64-evhh_vsu/src/qemu/tcg/aarch64/tcg-target.inc.c:1509:41: warning: initializer overrides prior initialization of this subobject [-Winitializer-overrides]
+ 1509 |         [TCG_MO_LD_LD]                = DMB_ISH | DMB_LD,
+      |                                         ^~~~~~~~~~~~~~~~
+/Users/runner/work/k90-Rootless-fairplayd/k90-Rootless-fairplayd/packages/userland/k90as-auth/build/deps/unicorn-ios-arm64-evhh_vsu/src/qemu/tcg/aarch64/tcg-target.inc.c:1507:41: note: previous initialization is here
+ 1507 |         [0 ... TCG_MO_ALL]            = DMB_ISH | DMB_LD | DMB_ST,
+      |                                         ^~~~~~~~~~~~~~~~~~~~~~~~~
+/Users/runner/work/k90-Rootless-fairplayd/k90-Rootless-fairplayd/packages/userland/k90as-auth/build/deps/unicorn-ios-arm64-evhh_vsu/src/qemu/tcg/aarch64/tcg-target.inc.c:1510:41: warning: initializer overrides prior initialization of this subobject [-Winitializer-overrides]
+ 1510 |         [TCG_MO_LD_ST]                = DMB_ISH | DMB_LD,
+      |                                         ^~~~~~~~~~~~~~~~
+/Users/runner/work/k90-Rootless-fairplayd/k90-Rootless-fairplayd/packages/userland/k90as-auth/build/deps/unicorn-ios-arm64-evhh_vsu/src/qemu/tcg/aarch64/tcg-target.inc.c:1507:41: note: previous initialization is here
+ 1507 |         [0 ... TCG_MO_ALL]            = DMB_ISH | DMB_LD | DMB_ST,
+      |                                         ^~~~~~~~~~~~~~~~~~~~~~~~~
+/Users/runner/work/k90-Rootless-fairplayd/k90-Rootless-fairplayd/packages/userland/k90as-auth/build/deps/unicorn-ios-arm64-evhh_vsu/src/qemu/tcg/aarch64/tcg-target.inc.c:1511:41: warning: initializer overrides prior initialization of this subobject [-Winitializer-overrides]
+ 1511 |         [TCG_MO_LD_ST | TCG_MO_LD_LD] = DMB_ISH | DMB_LD,
+      |                                         ^~~~~~~~~~~~~~~~
+/Users/runner/work/k90-Rootless-fairplayd/k90-Rootless-fairplayd/packages/userland/k90as-auth/build/deps/unicorn-ios-arm64-evhh_vsu/src/qemu/tcg/aarch64/tcg-target.inc.c:1507:41: note: previous initialization is here
+ 1507 |         [0 ... TCG_MO_ALL]            = DMB_ISH | DMB_LD | DMB_ST,
+      |                                         ^~~~~~~~~~~~~~~~~~~~~~~~~
+4 warnings generated.
+[39/76] Building C object CMakeFiles/aarch64-softmmu.dir/qemu/accel/tcg/cpu-exec.c.o
+[40/76] Building C object CMakeFiles/aarch64-softmmu.dir/qemu/tcg/tcg-op-vec.c.o
+[41/76] Building C object CMakeFiles/aarch64-softmmu.dir/qemu/accel/tcg/cpu-exec-common.c.o
+[42/76] Building C object CMakeFiles/aarch64-softmmu.dir/qemu/tcg/tcg-op-gvec.c.o
+[43/76] Building C object CMakeFiles/aarch64-softmmu.dir/qemu/accel/tcg/tcg-all.c.o
+[44/76] Building C object CMakeFiles/aarch64-softmmu.dir/qemu/accel/tcg/tcg-runtime.c.o
+[45/76] Building C object CMakeFiles/aarch64-softmmu.dir/qemu/accel/tcg/cputlb.c.o
+[46/76] Building C object CMakeFiles/aarch64-softmmu.dir/qemu/accel/tcg/translate-all.c.o
+[47/76] Building C object CMakeFiles/aarch64-softmmu.dir/qemu/softmmu/unicorn_vtlb.c.o
+[48/76] Building C object CMakeFiles/aarch64-softmmu.dir/qemu/accel/tcg/translator.c.o
+[49/76] Building C object CMakeFiles/aarch64-softmmu.dir/qemu/accel/tcg/tcg-runtime-gvec.c.o
+[50/76] Building C object CMakeFiles/aarch64-softmmu.dir/qemu/target/arm/cpu64.c.o
+[51/76] Building C object CMakeFiles/aarch64-softmmu.dir/qemu/target/arm/crypto_helper.c.o
+[52/76] Building C object CMakeFiles/aarch64-softmmu.dir/qemu/target/arm/cpu.c.o
+[53/76] Building C object CMakeFiles/aarch64-softmmu.dir/qemu/target/arm/debug_helper.c.o
+[54/76] Building C object CMakeFiles/aarch64-softmmu.dir/qemu/target/arm/helper-a64.c.o
+[55/76] Building C object CMakeFiles/aarch64-softmmu.dir/qemu/target/arm/iwmmxt_helper.c.o
+[56/76] Building C object CMakeFiles/aarch64-softmmu.dir/qemu/target/arm/m_helper.c.o
+[57/76] Building C object CMakeFiles/aarch64-softmmu.dir/qemu/target/arm/neon_helper.c.o
+/Users/runner/work/k90-Rootless-fairplayd/k90-Rootless-fairplayd/packages/userland/k90as-auth/build/deps/unicorn-ios-arm64-evhh_vsu/src/qemu/target/arm/neon_helper.c:1030:1: warning: implicit conversion from 'int' to 'int8_t' (aka 'signed char') changes value from 128 to -128 [-Wconstant-conversion]
+ 1030 | NEON_VOP_ENV(qrshl_s8, neon_s8, 4)
+      | ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/Users/runner/work/k90-Rootless-fairplayd/k90-Rootless-fairplayd/packages/userland/k90as-auth/build/deps/unicorn-ios-arm64-evhh_vsu/src/qemu/target/arm/neon_helper.c:116:83: note: expanded from macro 'NEON_VOP_ENV'
+  116 | uint32_t HELPER(glue(neon_,name))(CPUARMState *env, uint32_t arg1, uint32_t arg2) \
+      |                                                                                   ^
+  117 | NEON_VOP_BODY(vtype, n)
+      | ~~~~~~~~~~~~~~~~~~~~~~~
+/Users/runner/work/k90-Rootless-fairplayd/k90-Rootless-fairplayd/packages/userland/k90as-auth/build/deps/unicorn-ios-arm64-evhh_vsu/src/qemu/target/arm/neon_helper.c:106:5: note: expanded from macro '\
+NEON_VOP_BODY'
+  106 |     NEON_DO##n; \
+      |     ^~~~~~~~~~
+<scratch space>:185:1: note: expanded from here
+  185 | NEON_DO4
+      | ^~~~~~~~
+/Users/runner/work/k90-Rootless-fairplayd/k90-Rootless-fairplayd/packages/userland/k90as-auth/build/deps/unicorn-ios-arm64-evhh_vsu/src/qemu/target/arm/neon_helper.c:93:5: note: expanded from macro 'NEON_DO4'
+   93 |     NEON_FN(vdest.v1, vsrc1.v1, vsrc2.v1); \
+      |     ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/Users/runner/work/k90-Rootless-fairplayd/k90-Rootless-fairplayd/packages/userland/k90as-auth/build/deps/unicorn-ios-arm64-evhh_vsu/src/qemu/target/arm/neon_helper.c:1009:23: note: expanded from macro 'NEON_FN'
+ 1009 |             dest = (1 << (sizeof(src1) * 8 - 1)); \
+      |                  ~  ~~^~~~~~~~~~~~~~~~~~~~~~~~~
+/Users/runner/work/k90-Rootless-fairplayd/k90-Rootless-fairplayd/packages/userland/k90as-auth/build/deps/unicorn-ios-arm64-evhh_vsu/src/qemu/target/arm/neon_helper.c:1030:1: warning: implicit conversion from 'int' to 'int8_t' (aka 'signed char') changes value from 128 to -128 [-Wconstant-conversion]
+ 1030 | NEON_VOP_ENV(qrshl_s8, neon_s8, 4)
+      | ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/Users/runner/work/k90-Rootless-fairplayd/k90-Rootless-fairplayd/packages/userland/k90as-auth/build/deps/unicorn-ios-arm64-evhh_vsu/src/qemu/target/arm/neon_helper.c:116:83: note: expanded from macro 'NEON_VOP_ENV'
+  116 | uint32_t HELPER(glue(neon_,name))(CPUARMState *env, uint32_t arg1, uint32_t arg2) \
+      |                                                                                   ^
+  117 | NEON_VOP_BODY(vtype, n)
+      | ~~~~~~~~~~~~~~~~~~~~~~~
+/Users/runner/work/k90-Rootless-fairplayd/k90-Rootless-fairplayd/packages/userland/k90as-auth/build/deps/unicorn-ios-arm64-evhh_vsu/src/qemu/target/arm/neon_helper.c:106:5: note: expanded from macro '\
+NEON_VOP_BODY'
+  106 |     NEON_DO##n; \
+      |     ^~~~~~~~~~
+<scratch space>:185:1: note: expanded from here
+  185 | NEON_DO4
+      | ^~~~~~~~
+/Users/runner/work/k90-Rootless-fairplayd/k90-Rootless-fairplayd/packages/userland/k90as-auth/build/deps/unicorn-ios-arm64-evhh_vsu/src/qemu/target/arm/neon_helper.c:94:5: note: expanded from macro 'NEON_DO4'
+   94 |     NEON_FN(vdest.v2, vsrc1.v2, vsrc2.v2); \
+      |     ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/Users/runner/work/k90-Rootless-fairplayd/k90-Rootless-fairplayd/packages/userland/k90as-auth/build/deps/unicorn-ios-arm64-evhh_vsu/src/qemu/target/arm/neon_helper.c:1009:23: note: expanded from macro 'NEON_FN'
+ 1009 |             dest = (1 << (sizeof(src1) * 8 - 1)); \
+      |                  ~  ~~^~~~~~~~~~~~~~~~~~~~~~~~~
+/Users/runner/work/k90-Rootless-fairplayd/k90-Rootless-fairplayd/packages/userland/k90as-auth/build/deps/unicorn-ios-arm64-evhh_vsu/src/qemu/target/arm/neon_helper.c:1030:1: warning: implicit conversion from 'int' to 'int8_t' (aka 'signed char') changes value from 128 to -128 [-Wconstant-conversion]
+ 1030 | NEON_VOP_ENV(qrshl_s8, neon_s8, 4)
+      | ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/Users/runner/work/k90-Rootless-fairplayd/k90-Rootless-fairplayd/packages/userland/k90as-auth/build/deps/unicorn-ios-arm64-evhh_vsu/src/qemu/target/arm/neon_helper.c:116:83: note: expanded from macro 'NEON_VOP_ENV'
+  116 | uint32_t HELPER(glue(neon_,name))(CPUARMState *env, uint32_t arg1, uint32_t arg2) \
+      |                                                                                   ^
+  117 | NEON_VOP_BODY(vtype, n)
+      | ~~~~~~~~~~~~~~~~~~~~~~~
+/Users/runner/work/k90-Rootless-fairplayd/k90-Rootless-fairplayd/packages/userland/k90as-auth/build/deps/unicorn-ios-arm64-evhh_vsu/src/qemu/target/arm/neon_helper.c:106:5: note: expanded from macro '\
+NEON_VOP_BODY'
+  106 |     NEON_DO##n; \
+      |     ^~~~~~~~~~
+<scratch space>:185:1: note: expanded from here
+  185 | NEON_DO4
+      | ^~~~~~~~
+/Users/runner/work/k90-Rootless-fairplayd/k90-Rootless-fairplayd/packages/userland/k90as-auth/build/deps/unicorn-ios-arm64-evhh_vsu/src/qemu/target/arm/neon_helper.c:95:5: note: expanded from macro 'NEON_DO4'
+   95 |     NEON_FN(vdest.v3, vsrc1.v3, vsrc2.v3); \
+      |     ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/Users/runner/work/k90-Rootless-fairplayd/k90-Rootless-fairplayd/packages/userland/k90as-auth/build/deps/unicorn-ios-arm64-evhh_vsu/src/qemu/target/arm/neon_helper.c:1009:23: note: expanded from macro 'NEON_FN'
+ 1009 |             dest = (1 << (sizeof(src1) * 8 - 1)); \
+      |                  ~  ~~^~~~~~~~~~~~~~~~~~~~~~~~~
+/Users/runner/work/k90-Rootless-fairplayd/k90-Rootless-fairplayd/packages/userland/k90as-auth/build/deps/unicorn-ios-arm64-evhh_vsu/src/qemu/target/arm/neon_helper.c:1030:1: warning: implicit conversion from 'int' to 'int8_t' (aka 'signed char') changes value from 128 to -128 [-Wconstant-conversion]
+ 1030 | NEON_VOP_ENV(qrshl_s8, neon_s8, 4)
+      | ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/Users/runner/work/k90-Rootless-fairplayd/k90-Rootless-fairplayd/packages/userland/k90as-auth/build/deps/unicorn-ios-arm64-evhh_vsu/src/qemu/target/arm/neon_helper.c:116:83: note: expanded from macro 'NEON_VOP_ENV'
+  116 | uint32_t HELPER(glue(neon_,name))(CPUARMState *env, uint32_t arg1, uint32_t arg2) \
+      |                                                                                   ^
+  117 | NEON_VOP_BODY(vtype, n)
+      | ~~~~~~~~~~~~~~~~~~~~~~~
+/Users/runner/work/k90-Rootless-fairplayd/k90-Rootless-fairplayd/packages/userland/k90as-auth/build/deps/unicorn-ios-arm64-evhh_vsu/src/qemu/target/arm/neon_helper.c:106:5: note: expanded from macro '\
+NEON_VOP_BODY'
+  106 |     NEON_DO##n; \
+      |     ^~~~~~~~~~
+<scratch space>:185:1: note: expanded from here
+  185 | NEON_DO4
+      | ^~~~~~~~
+/Users/runner/work/k90-Rootless-fairplayd/k90-Rootless-fairplayd/packages/userland/k90as-auth/build/deps/unicorn-ios-arm64-evhh_vsu/src/qemu/target/arm/neon_helper.c:96:5: note: expanded from macro 'NEON_DO4'
+   96 |     NEON_FN(vdest.v4, vsrc1.v4, vsrc2.v4);
+      |     ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/Users/runner/work/k90-Rootless-fairplayd/k90-Rootless-fairplayd/packages/userland/k90as-auth/build/deps/unicorn-ios-arm64-evhh_vsu/src/qemu/target/arm/neon_helper.c:1009:23: note: expanded from macro 'NEON_FN'
+ 1009 |             dest = (1 << (sizeof(src1) * 8 - 1)); \
+      |                  ~  ~~^~~~~~~~~~~~~~~~~~~~~~~~~
+/Users/runner/work/k90-Rootless-fairplayd/k90-Rootless-fairplayd/packages/userland/k90as-auth/build/deps/unicorn-ios-arm64-evhh_vsu/src/qemu/target/arm/neon_helper.c:1031:1: warning: implicit conversion from 'int' to 'int16_t' (aka 'short') changes value from 32768 to -32768 [-Wconstant-conversion]
+ 1031 | NEON_VOP_ENV(qrshl_s16, neon_s16, 2)
+      | ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/Users/runner/work/k90-Rootless-fairplayd/k90-Rootless-fairplayd/packages/userland/k90as-auth/build/deps/unicorn-ios-arm64-evhh_vsu/src/qemu/target/arm/neon_helper.c:116:83: note: expanded from macro 'NEON_VOP_ENV'
+  116 | uint32_t HELPER(glue(neon_,name))(CPUARMState *env, uint32_t arg1, uint32_t arg2) \
+      |                                                                                   ^
+  117 | NEON_VOP_BODY(vtype, n)
+      | ~~~~~~~~~~~~~~~~~~~~~~~
+/Users/runner/work/k90-Rootless-fairplayd/k90-Rootless-fairplayd/packages/userland/k90as-auth/build/deps/unicorn-ios-arm64-evhh_vsu/src/qemu/target/arm/neon_helper.c:106:5: note: expanded from macro '\
+NEON_VOP_BODY'
+  106 |     NEON_DO##n; \
+      |     ^~~~~~~~~~
+<scratch space>:188:1: note: expanded from here
+  188 | NEON_DO2
+      | ^~~~~~~~
+/Users/runner/work/k90-Rootless-fairplayd/k90-Rootless-fairplayd/packages/userland/k90as-auth/build/deps/unicorn-ios-arm64-evhh_vsu/src/qemu/target/arm/neon_helper.c:90:5: note: expanded from macro 'NEON_DO2'
+   90 |     NEON_FN(vdest.v1, vsrc1.v1, vsrc2.v1); \
+      |     ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/Users/runner/work/k90-Rootless-fairplayd/k90-Rootless-fairplayd/packages/userland/k90as-auth/build/deps/unicorn-ios-arm64-evhh_vsu/src/qemu/target/arm/neon_helper.c:1009:23: note: expanded from macro 'NEON_FN'
+ 1009 |             dest = (1 << (sizeof(src1) * 8 - 1)); \
+      |                  ~  ~~^~~~~~~~~~~~~~~~~~~~~~~~~
+/Users/runner/work/k90-Rootless-fairplayd/k90-Rootless-fairplayd/packages/userland/k90as-auth/build/deps/unicorn-ios-arm64-evhh_vsu/src/qemu/target/arm/neon_helper.c:1031:1: warning: implicit conversion from 'int' to 'int16_t' (aka 'short') changes value from 32768 to -32768 [-Wconstant-conversion]
+ 1031 | NEON_VOP_ENV(qrshl_s16, neon_s16, 2)
+      | ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/Users/runner/work/k90-Rootless-fairplayd/k90-Rootless-fairplayd/packages/userland/k90as-auth/build/deps/unicorn-ios-arm64-evhh_vsu/src/qemu/target/arm/neon_helper.c:116:83: note: expanded from macro 'NEON_VOP_ENV'
+  116 | uint32_t HELPER(glue(neon_,name))(CPUARMState *env, uint32_t arg1, uint32_t arg2) \
+      |                                                                                   ^
+  117 | NEON_VOP_BODY(vtype, n)
+      | ~~~~~~~~~~~~~~~~~~~~~~~
+/Users/runner/work/k90-Rootless-fairplayd/k90-Rootless-fairplayd/packages/userland/k90as-auth/build/deps/unicorn-ios-arm64-evhh_vsu/src/qemu/target/arm/neon_helper.c:106:5: note: expanded from macro '\
+NEON_VOP_BODY'
+  106 |     NEON_DO##n; \
+      |     ^~~~~~~~~~
+<scratch space>:188:1: note: expanded from here
+  188 | NEON_DO2
+      | ^~~~~~~~
+/Users/runner/work/k90-Rootless-fairplayd/k90-Rootless-fairplayd/packages/userland/k90as-auth/build/deps/unicorn-ios-arm64-evhh_vsu/src/qemu/target/arm/neon_helper.c:91:5: note: expanded from macro 'NEON_DO2'
+   91 |     NEON_FN(vdest.v2, vsrc1.v2, vsrc2.v2);
+      |     ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/Users/runner/work/k90-Rootless-fairplayd/k90-Rootless-fairplayd/packages/userland/k90as-auth/build/deps/unicorn-ios-arm64-evhh_vsu/src/qemu/target/arm/neon_helper.c:1009:23: note: expanded from macro 'NEON_FN'
+ 1009 |             dest = (1 << (sizeof(src1) * 8 - 1)); \
+      |                  ~  ~~^~~~~~~~~~~~~~~~~~~~~~~~~
+6 warnings generated.
+[58/76] Building C object CMakeFiles/aarch64-softmmu.dir/qemu/target/arm/op_helper.c.o
+[59/76] Building C object CMakeFiles/aarch64-softmmu.dir/qemu/target/arm/helper.c.o
+/Users/runner/work/k90-Rootless-fairplayd/k90-Rootless-fairplayd/packages/userland/k90as-auth/build/deps/unicorn-ios-arm64-evhh_vsu/src/qemu/target/arm/helper.c:4708:15: warning: initializer overrides prior initialization of this subobject [-Winitializer-overrides]
+ 4708 |       .type = ARM_CP_CONST, .resetvalue = 0 },
+      |               ^~~~~~~~~~~~
+/Users/runner/work/k90-Rootless-fairplayd/k90-Rootless-fairplayd/packages/userland/k90as-auth/build/deps/unicorn-ios-arm64-evhh_vsu/src/qemu/target/arm/cpu.h:2340:34: note: expanded from macro 'ARM_CP_CONST'
+ 2340 | #define ARM_CP_CONST             0x0002
+      |                                  ^~~~~~
+/Users/runner/work/k90-Rootless-fairplayd/k90-Rootless-fairplayd/packages/userland/k90as-auth/build/deps/unicorn-ios-arm64-evhh_vsu/src/qemu/target/arm/helper.c:4705:15: note: previous initialization is here
+ 4705 |       .type = ARM_CP_NO_RAW,
+      |               ^~~~~~~~~~~~~
+/Users/runner/work/k90-Rootless-fairplayd/k90-Rootless-fairplayd/packages/userland/k90as-auth/build/deps/unicorn-ios-arm64-evhh_vsu/src/qemu/target/arm/cpu.h:2346:34: note: expanded from macro 'ARM_CP_NO_RAW'
+ 2346 | #define ARM_CP_NO_RAW            0x0080
+      |                                  ^~~~~~
+1 warning generated.
+[60/76] Building C object CMakeFiles/aarch64-softmmu.dir/qemu/target/arm/psci.c.o
+[61/76] Building C object CMakeFiles/aarch64-softmmu.dir/qemu/target/arm/pauth_helper.c.o
+[62/76] Building C object CMakeFiles/aarch64-softmmu.dir/qemu/target/arm/tlb_helper.c.o
+[63/76] Building C object CMakeFiles/aarch64-softmmu.dir/qemu/target/arm/sve_helper.c.o
+[64/76] Building C object CMakeFiles/aarch64-softmmu.dir/qemu/target/arm/translate-a64.c.o
+[65/76] Building C object CMakeFiles/aarch64-softmmu.dir/qemu/target/arm/vec_helper.c.o
+[66/76] Building C object CMakeFiles/aarch64-softmmu.dir/qemu/target/arm/translate.c.o
+[67/76] Building C object CMakeFiles/aarch64-softmmu.dir/qemu/target/arm/vfp_helper.c.o
+[68/76] Building C object CMakeFiles/aarch64-softmmu.dir/qemu/target/arm/unicorn_aarch64.c.o
+[69/76] Building C object CMakeFiles/unicorn.dir/uc.c.o
+/Users/runner/work/k90-Rootless-fairplayd/k90-Rootless-fairplayd/packages/userland/k90as-auth/build/deps/unicorn-ios-arm64-evhh_vsu/src/uc.c:978:14: warning: unused variable 'begin_pc32' [-Wunused-variable]
+  978 |     uint32_t begin_pc32 = READ_DWORD(begin);
+      |              ^~~~~~~~~~
+1 warning generated.
+[70/76] Building C object CMakeFiles/unicorn.dir/qemu/softmmu/vl.c.o
+[71/76] Building C object CMakeFiles/unicorn.dir/qemu/hw/core/cpu.c.o
+[72/76] Building C object CMakeFiles/aarch64-softmmu.dir/qemu/target/arm/translate-sve.c.o
+[73/76] Linking C static library libunicorn-common.a
+[74/76] Linking C static library libaarch64-softmmu.a
+[75/76] Linking C static library libunicorn-static.a
+[76/76] Bundling unicorn_archive
+Built libunicorn_arm64.a: Non-fat file: /Users/runner/work/k90-Rootless-fairplayd/k90-Rootless-fairplayd/packages/userland/k90as-auth/build/deps/lib/libunicorn_arm64.a is architecture: arm64
+==> Building iOSStore NAC subset (arm64 iOS)...
+Non-fat file: /Users/runner/work/k90-Rootless-fairplayd/k90-Rootless-fairplayd/packages/userland/k90as-auth/build/deps/lib/libipa_nac_ios.a is architecture: arm64
+Built libipa_nac_ios.a
+==> Building iOSStore FairPlay decrypt subset (arm64 iOS)...
+Non-fat file: /Users/runner/work/k90-Rootless-fairplayd/k90-Rootless-fairplayd/packages/userland/k90as-auth/build/deps/lib/libipa_fairplay_ios.a is architecture: arm64
+Built libipa_fairplay_ios.a
+total 13800
+-rw-r--r--  1 runner  staff   603K Dec 31 14:38 libapple_auth.a
+-rw-r--r--  1 runner  staff   987K Dec 31 14:39 libipa_fairplay_ios.a
+-rw-r--r--  1 runner  staff   1.4M Dec 31 14:39 libipa_nac_ios.a
+-rw-r--r--  1 runner  staff   776K Dec 31 14:38 libmbedcrypto.a
+-rw-r--r--  1 runner  staff    87K Dec 31 14:38 libmbedx509.a
+-rw-r--r--  1 runner  staff   3.0M Dec 31 14:38 libunicorn_arm64.a
+==> Compiling idroid-anisetted (v0.7.0-k90.3.k90as.1, ios26.0)...
+==> Compiling idroid-nacd (v0.7.0-k90.3.k90as.1, arm64 non-PAC ios26.0 for Unicorn ARM64 W^X JIT)...
+==> Compiling idroid-fairplayd (v0.7.0-k90.3.k90as.1, arm64 non-PAC ios26.0 for offline FairPlay)...
+==> Compiling AuthCompat.dylib (v0.7.0-k90.3.k90as.1)...
+==> Compiling idroid-auth-selftest...
+==> Compiling AppleAuthImporter.app (v0.7.0-k90.3.k90as.1, arm64e UIKit)...
+/Users/runner/work/k90-Rootless-fairplayd/k90-Rootless-fairplayd/packages/userland/k90as-auth/out/payload/Library/LaunchDaemons/com.annibale.appleauth.anisetted.plist: OK
+/Users/runner/work/k90-Rootless-fairplayd/k90-Rootless-fairplayd/packages/userland/k90as-auth/out/payload/Library/LaunchDaemons/com.annibale.appleauth.nacd.plist: OK
+/Users/runner/work/k90-Rootless-fairplayd/k90-Rootless-fairplayd/packages/userland/k90as-auth/out/payload/Library/LaunchDaemons/com.annibale.appleauth.fairplayd.plist: OK
+/Users/runner/work/k90-Rootless-fairplayd/k90-Rootless-fairplayd/packages/userland/k90as-auth/out/payload/usr/lib/TweakInject/AuthCompat.plist: OK
+/Users/runner/work/k90-Rootless-fairplayd/k90-Rootless-fairplayd/packages/userland/k90as-auth/out/payload/Applications/AppleAuthImporter.app/Info.plist: OK
+Built: /Users/runner/work/k90-Rootless-fairplayd/k90-Rootless-fairplayd/packages/userland/k90as-auth/out/com.annibale.appleauth_0.7.0-k90.3.k90as.1_iphoneos-arm64.deb 2530884 bytes
