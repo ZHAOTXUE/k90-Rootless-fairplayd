@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "project": "k90-apple-services",
-  "generated_at": "2026-12-30T09:40:00+08:00",
+  "generated_at": "2026-12-31T22:00:00+08:00",
   "phase": "phase2-apns-device-tested",
   "status": "adapted-built; v0.3.13 device test pending",
   "route": "pure-plugin (primary); kernel boot image (optional fallback)",
@@ -59,7 +59,8 @@
     "built_artifact_version": "0.7.0-k90.3.k90as.1",
     "pending_build_version": null,
     "tested_on_k90": false,
-    "tested_artifact_version": "device test pending on annibale v0.3.13"
+    "tested_artifact_version": "device test pending on annibale v0.3.13",
+    "upstream_firmware_review": "v0.3.15 reviewed; no plugin change needed"
   },
   "k90": {
     "tag": "v0.3.11",
@@ -192,7 +193,7 @@
     "K90 Control v0.3.13 reads the upstream iAuth 0.7.0-k90.3 manifest from iola1999/hackios-redmi-k90-iauth. The fork matches its package id, daemon labels and version marker, but pressing the control app reinstall/update button would overwrite the fork with upstream 0.7.0-k90.3.",
     "K90 Control removal/install bookkeeping was not created by the fork installer (it installs via dpkg/Irisin); use dpkg -r to remove the fork package."
   ],
-  "notes": "Pure Rootless plugin route was device-tested on K90 v0.3.11 / iOS 26.6.2. Apple Account login, App Store free-app purchase, FairPlay enrollment/decryption, install and launch of WeChat, Douyin and Doubao were verified using a dedicated test Apple ID. The install chain required a user-authorized runtime injection of AuthCompat into installd and mobileactivationd; this is not persistent and is removed by reboot or K90 Control sync. Irisin app XPC remains browse-only and first-party AppleSupport crashes after install. APNs and iCloud parity are not tested. Do not treat this as general support for Apple services or as a public release. iCloud account page works but iCloud Drive/Notes sync failed with the service toggles enabled; APNs remains unimplemented and untested. On 2026-12-30 the phase B in-device APNs mint succeeded: apsd loaded the P12 and 6 identity hooks, and Bark received a real APNs notification. iCloud Drive/Notes still need a post-APNs retest and likely Stage 2 work. On 2026-12-30 the iCloud sync test was blocked by the account storage being full (5.07/5 GB, Storage Pause); it is not yet a valid Stage 2 verdict and must be retested after freeing space. Release v0.7.0-k90.6 published with the arm64 deb, k90as-setup.sh helper and install guide. The helper syncs K90 targets, re-adds the runtime install hook group, restarts Apple daemons, starts the optional helper daemons and mints/checks the per-device APNs identity. Release docs use persistent /var/jb/usr/local/share/k90as/ because /private/var/tmp is cleared on reboot. Adaptation to annibale v0.3.13 / iAuth 0.7.0-k90.3: upstream renewal, local-service wait, FairPlay matching, libannibale-mad guard and ACDKeychain fallback merged; com.annibale.appleauth identity and daemon labels adopted; runtime install hook workaround and RootHide build removed; APNs, iCloud Stage 2 and FairPlay auto-enroll retained.",
+  "notes": "Pure Rootless plugin route was device-tested on K90 v0.3.11 / iOS 26.6.2. Apple Account login, App Store free-app purchase, FairPlay enrollment/decryption, install and launch of WeChat, Douyin and Doubao were verified using a dedicated test Apple ID. The install chain required a user-authorized runtime injection of AuthCompat into installd and mobileactivationd; this is not persistent and is removed by reboot or K90 Control sync. Irisin app XPC remains browse-only and first-party AppleSupport crashes after install. APNs and iCloud parity are not tested. Do not treat this as general support for Apple services or as a public release. iCloud account page works but iCloud Drive/Notes sync failed with the service toggles enabled; APNs remains unimplemented and untested. On 2026-12-30 the phase B in-device APNs mint succeeded: apsd loaded the P12 and 6 identity hooks, and Bark received a real APNs notification. iCloud Drive/Notes still need a post-APNs retest and likely Stage 2 work. On 2026-12-30 the iCloud sync test was blocked by the account storage being full (5.07/5 GB, Storage Pause); it is not yet a valid Stage 2 verdict and must be retested after freeing space. Release v0.7.0-k90.6 published with the arm64 deb, k90as-setup.sh helper and install guide. The helper syncs K90 targets, re-adds the runtime install hook group, restarts Apple daemons, starts the optional helper daemons and mints/checks the per-device APNs identity. Release docs use persistent /var/jb/usr/local/share/k90as/ because /private/var/tmp is cleared on reboot. Adaptation to annibale v0.3.13 / iAuth 0.7.0-k90.3: upstream renewal, local-service wait, FairPlay matching, libannibale-mad guard and ACDKeychain fallback merged; com.annibale.appleauth identity and daemon labels adopted; runtime install hook workaround and RootHide build removed; APNs, iCloud Stage 2 and FairPlay auto-enroll retained. 2026-12-31: reviewed annibale v0.3.15 and iAuth latest (still 0.7.0-k90.3); no plugin code change or rebuild required. v0.3.15 changes model/region to US iPhone 17; retest Apple services on v0.3.15.",
   "device_test": {
     "date": "2026-12-29",
     "sanitized": true,
@@ -235,5 +236,21 @@
     "sha256": "EB30B5FE3AF669B400C1F4E932667BB51F24271332927EEE3896B32790E0C799",
     "helper": "k90as-setup.sh"
   },
-  "framework": "K90 annibale v0.3.13 / iAuth 0.7.0-k90.3 baseline"
+  "framework": "K90 annibale v0.3.13 / iAuth 0.7.0-k90.3 baseline",
+  "upstream_review": {
+    "checked_at": "2026-12-31T22:00:00+08:00",
+    "annibale_latest": "v0.3.15",
+    "iauth_latest": "v0.7.0-k90.3",
+    "plugin_changes_required": false,
+    "summary": "annibale v0.3.15 changes display/graphics, response/power, Wi-Fi/charging, camera/audio and the default model/region (US iPhone 17). The K90 Control AppleAuth code, manifest URL (iAuth 0.7.0-k90.3), package id, daemon labels and installd/mobileactivationd exception are unchanged. iAuth latest release/commit is still 0.7.0-k90.3. No plugin rebuild is required; a v0.3.15 device retest is recommended because the model/region changed.",
+    "reviewed_files": [
+      "iola1999/hackios-redmi-k90-annibale compare v0.3.13...v0.3.15",
+      "iola1999/hackios-xnu-userland-redmi-k90-annibale compare v0.3.13...v0.3.15",
+      "iola1999/hackios-redmi-k90-iauth releases/latest + commits"
+    ],
+    "portable_dynamic_values": [
+      "idroid-nacd hw.model (ProductType)",
+      "APNs mint ProductType from identity hw_model"
+    ]
+  }
 }

@@ -113,7 +113,7 @@ def main() -> int:
         check(rc == 0, f"{test} passes")
 
     try:
-        compat = json.loads((ROOT / "compat" / "k90-v0.3.13.json").read_text(encoding="utf-8"))
+        compat = json.loads((ROOT / "compat" / "k90-v0.3.15.json").read_text(encoding="utf-8"))
         check(compat["plugin_source"]["local_package"] == "com.annibale.appleauth",
               "compat records upstream package id")
         check(compat["verification"]["k90_plugin_built"] is True, "compat records the CI build")
@@ -134,5 +134,6 @@ def main() -> int:
 
 if __name__ == "__main__":
     sys.exit(main())
+
 
 

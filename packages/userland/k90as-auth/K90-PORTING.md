@@ -1,6 +1,6 @@
 # K90 纯插件移植说明（iauth 0.7.0 fork）
 
-> **2026-12-30 适配状态（当前）**：已改基到 `iola1999/hackios-redmi-k90-iauth` **0.7.0-k90.3**（annibale **v0.3.13**）。
+> **2026-12-31 上游复核**：annibale v0.3.15 / iAuth 最新仍为 0.7.0-k90.3；K90 控制 AppleAuth/守护进程接口未变，插件无需改动。v0.3.15 默认机型改为美版 iPhone 17，建议真机复测；插件读取动态 hw.model/ProductType（NAC、APNs），没有硬编码机型。`n>`n> **2026-12-30 适配状态（当前）**：已改基到 `iola1999/hackios-redmi-k90-iauth` **0.7.0-k90.3**（annibale **v0.3.13**）。
 > - 包身份/守护进程标签改为 `com.annibale.appleauth` / `com.annibale.appleauth.*`；旧 `dev.k90as.appleauth`、`dev.idroid.ext.*` 与 RootHide/arm64e 构建已移除。
 > - 合并上游续签修复（`fmflocatord`、6h 缓存、ACDKeychainManager 回退）、本地服务等待、FairPlay 服务名匹配与 `libannibale-mad` 保护。
 > - v0.3.13 的条件例外允许 `installd`/`mobileactivationd` 进入正常 Filter；因此**删除运行时 `kern.exec_inject` 追加组**。
@@ -158,4 +158,5 @@ iAuth `idroid-fairplayd` 不能自行生成 16 字节 FairPlay 凭证：它只�
 - 本目录整体按 **GPL-3.0** 分发；见 [LICENSE](LICENSE)。上游 `site/`、`repo/`、`docs/` 保留其原有内容。
 - 原 iAuth 作者：weishu；上游仓库：`tiann/iauth`；本 fork 的 K90 修改由 K90 Apple Services 项目维护，保留上游版权与历史。
 - 本 fork 与 Apple、Xiaomi/REDMI、iDroid 或 iAuth 上游均无隶属关系。
+
 
