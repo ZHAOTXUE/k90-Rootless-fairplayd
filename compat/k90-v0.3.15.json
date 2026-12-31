@@ -223,7 +223,8 @@
       "apns": "existing p12 persisted; apsd loaded p12 + 6 hooks; identity valid (363 days); Bark/token not retested",
       "apple_account_app_store": "not yet re-tested in UI after v0.3.15 flash; pending user check",
       "icloud_sync": "still blocked by test-account storage full (5.07/5 GB, Storage Pause)",
-      "known_gaps": "AppleSupport crash/receipt gap unchanged; APNs auto-renewal not implemented"
+      "known_gaps": "AppleSupport crash/receipt gap unchanged; APNs auto-renewal not implemented",
+      "app_store_install": "partial: iosapps assets (QQ Music) work; osxapps/AEA assets (Amap, Soda Music) fail at offline IPA conversion (log: invalid ZIP/EOCD); App Store purchase and download succeed"
     },
     "runtime_injection": {
       "method": "normal TweakInject Filter target via annibale v0.3.13+ installd/mobileactivationd conditional exception",
@@ -259,5 +260,9 @@
       "idroid-nacd hw.model (ProductType)",
       "APNs mint ProductType from identity hw_model"
     ]
+  },
+  "known_limitations": {
+    "app_store_aea": "Apps served from osxapps.itunes.apple.com as non-IPA new packaging (e.g. com.autonavi.amap, com.soda.music) fail in PlaintextIPA/idroid-fairplayd with \"invalid ZIP archive: Could not find EOCD\"; pre-existing on v0.3.11 and independent of the v0.3.15 migration. See docs/k90-app-store-aea-limitation.md.",
+    "ios_only_configurator": "Configurator fallback works after /v1/configurator/auth; high-de/other AEA assets remain unsupported."
   }
 }
